@@ -10,7 +10,9 @@ public sealed partial class FacilityGame
 
     bool HubFloor(Vector2Int p) =>
         p.x>0 && p.x<28 && p.y>0 && p.y<15 &&
-        (p.y>=5 && p.y<=10 || (p.x+1)%6<=2 && p.x>=5 && p.x<=25);
+        (p.y>=5 && p.y<=10 || (p.x+1)%6<=2 && p.x>=5 && p.x<=25 ||
+            p.y==4 && unlocked>=2 && p.x>=5 && p.x<=HubDoors[Mathf.Min(unlocked-1,3)].x ||
+            p.y==11 && unlocked>=6 && p.x>=5 && p.x<=HubDoors[Mathf.Min(unlocked-1,7)].x);
 
     void EnterHub(int fromSector=-1)
     {

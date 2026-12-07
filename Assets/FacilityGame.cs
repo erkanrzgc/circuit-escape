@@ -72,7 +72,7 @@ public sealed partial class FacilityGame : MonoBehaviour
             if(Mathf.CeilToInt(alarm)<before && alarm<=5) PlaySound("countdown");
             if(alarm==0) { Fail("Evacuation window expired"); return; }
         }
-        if(Input.GetKeyDown(KeyCode.Tab)) { scan=!scan; RefreshPower(); DrawUi(); }
+        if(Input.GetKeyDown(KeyCode.Tab)) { scan=!scan; DrawUi(); RefreshPower(); }
         if(motion>0) { UpdateHud(); return; }
         if(Input.GetKeyDown(KeyCode.E) && FindPanel())
         {
@@ -116,7 +116,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         DrawUi();
     }
 
-    void LoadSector(int index)
+    void LoadSector(int index,bool restoreProgress=true)
     {
         walkingHub=false;
         selected=index;
@@ -127,6 +127,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         foreach(var p in sector.Carts) carts.Add(p);
         power=new FacilityPower(sector);
         power.Update(carts);
+        if(restoreProgress && index<unlocked && index<FacilitySector.Count-1) power.RestoreCompleted(carts);
         scan=false; motion=0; workPose=0; alarm=-1; movingCart=null;
         notice="";
         CreateBoard();
@@ -155,13 +156,23 @@ public sealed partial class FacilityGame : MonoBehaviour
         }
         bool door=power.Exit;
         int docks=DockCount();
+        if(movingCart!=null)
+        {
+            var before=next;
+            var after=before+direction;
+            foreach(var socket in sector.Sockets)
+            {
+                if(socket==before) docks++;
+                if(socket==after) docks--;
+            }
+        }
         from=At(player); player=next; motion=StepTime;
         power.Update(carts);
         PlaySound(movingCart==null ? "step" : "push");
         if(door!=power.Exit) PlaySound("door");
-        else if(movingCart!=null && docks>0) PlaySound("activate");
+        else if(movingCart!=null && docks!=DockCount()) PlaySound("activate");
         CheckAlarm();
-        RefreshPower();
+        RefreshPower(movingCart!=null);
         foreach(var hazard in sector.Hazards)
             if(player==hazard && power.Hazard) { Fail("Live test floor"); return true; }
         if(player==sector.Exit && power.Exit)
