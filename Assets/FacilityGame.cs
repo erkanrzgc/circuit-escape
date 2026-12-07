@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed partial class FacilityGame : MonoBehaviour
+{
+    enum Mode { Menu, Hub, Play, Pause, Diagnostics, Settings, Failed, Won }
+    const string ProgressKey = "Facility.Stage.v1";
+    const float StepTime=.155f;
+    Mode mode, settingsReturn;
+    FacilitySector sector;
+    FacilityPower power;
+    readonly HashSet<Vector2Int> carts = new HashSet<Vector2Int>();
+    Vector2Int player, facing=Vector2Int.down;
+    int unlocked, selected;
+    bool scan, continuity;
+    float motion, alarm=-1, workPose;
+    string notice="";
+    Vector3 from, cartFrom, cartTo;
+    SpriteRenderer movingCart;
+    FacilityRobot robot;
+    FacilitySector.Panel activePanel;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void StartGame() => new GameObject("Circuit Escape / Facility").AddComponent<FacilityGame>();
+
+    void Awake()
+    {
+        unlocked=Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey),0,FacilitySector.Count);
+        CreatePresentation();
+        Show(Mode.Menu);
+    }
+
+    void Update()
+    {
+        UpdateView();
+        if(Input.GetKeyDown(KeyCode.Escape))
+        {
+            if(mode==Mode.Play) Show(Mode.Pause);
+            else if(mode==Mode.Pause || mode==Mode.Diagnostics) Show(Mode.Play);
+            else if(mode==Mode.Settings) Show(settingsReturn);
+            else if(mode==Mode.Hub) Show(Mode.Menu);
+            return;
+        }
+        if(mode==Mode.Diagnostics)
+        {
+            if(Input.GetKeyDown(KeyCode.E)) OperatePanel();
+            if(Input.GetKeyDown(KeyCode.Tab)) Show(Mode.Play);
+            return;
+        }
+        if((mode==Mode.Play || mode==Mode.Failed) && Input.GetKeyDown(KeyCode.R))
+        { LoadSector(sector.Index); return; }
+        if(mode==Mode.Hub && walkingHub)
+        {
+            if(motion>0) return;
+            if(Input.GetKeyDown(KeyCode.E))
+            {
+                int gate=HubGate();
+                if(gate>=0 && gate<=unlocked) LoadSector(gate);
+                return;
+            }
+            if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)) HubStep(Vector2Int.down);
+            else if(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)) HubStep(Vector2Int.up);
+            else if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)) HubStep(Vector2Int.left);
+            else if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)) HubStep(Vector2Int.right);
+            return;
+        }
+        if(mode!=Mode.Play) return;
+        if(alarm>=0)
+        {
+            int before=Mathf.CeilToInt(alarm);
+            alarm=Mathf.Max(0,alarm-Time.unscaledDeltaTime);
+            if(Mathf.CeilToInt(alarm)<before && alarm<=5) PlaySound("countdown");
+            if(alarm==0) { Fail("Evacuation window expired"); return; }
+        }
+        if(Input.GetKeyDown(KeyCode.Tab)) { scan=!scan; RefreshPower(); DrawUi(); }
+        if(motion>0) { UpdateHud(); return; }
+        if(Input.GetKeyDown(KeyCode.E) && FindPanel())
+        {
+            continuity=false;
+            Show(Mode.Diagnostics);
+            return;
+        }
+        if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)) Step(Vector2Int.down);
+        else if(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)) Step(Vector2Int.up);
+        else if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)) Step(Vector2Int.left);
+        else if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)) Step(Vector2Int.right);
+        UpdateHud();
+    }
+
+    bool FindPanel()
+    {
+        int distance=2;
+        foreach(var panel in sector.Panels)
+        {
+            int near=Mathf.Abs(panel.Cell.x-player.x)+Mathf.Abs(panel.Cell.y-player.y);
+            if(near>=distance) continue;
+            activePanel=panel;
+            distance=near;
+        }
+        return distance<2;
+    }
+
+    void OperatePanel()
+    {
+        bool door=power.Exit;
+        if(power.Operate(activePanel))
+        {
+            notice=activePanel.Name+(power.Active(activePanel.Gate) ? " closed" : " opened");
+            workPose=.35f;
+            PlaySound(door!=power.Exit ? "door" : activePanel.Gate=="control" ? "relay" :
+                activePanel.Gate=="source" || activePanel.Gate=="hazard" || activePanel.Gate=="damaged" ? "breaker" : "activate");
+        }
+        else notice="Open the main isolator before servicing this link.";
+        CheckAlarm();
+        RefreshPower();
+        DrawUi();
+    }
+
+    void LoadSector(int index)
+    {
+        walkingHub=false;
+        selected=index;
+        sector=FacilitySector.Create(index);
+        player=sector.Entry;
+        facing=Vector2Int.down;
+        carts.Clear();
+        foreach(var p in sector.Carts) carts.Add(p);
+        power=new FacilityPower(sector);
+        power.Update(carts);
+        scan=false; motion=0; workPose=0; alarm=-1; movingCart=null;
+        notice="";
+        CreateBoard();
+        Show(Mode.Play);
+    }
+
+    bool Step(Vector2Int direction)
+    {
+        facing=direction;
+        Vector2Int next=player+direction;
+        if(!sector.Walkable(next) || next==sector.Exit && !power.Exit) return false;
+        if(next==sector.Machine) return false;
+        foreach(var panel in sector.Panels) if(next==panel.Cell) return false;
+        movingCart=null;
+        if(carts.Contains(next))
+        {
+            var beyond=next+direction;
+            if(!sector.Walkable(beyond)||carts.Contains(beyond)||beyond==sector.Exit||beyond==sector.Machine) return false;
+            foreach(var panel in sector.Panels) if(beyond==panel.Cell) return false;
+            foreach(var cell in sector.Hazards) if(beyond==cell) return false;
+            if(sector.Tiles[beyond.x,beyond.y]=='#') return false;
+            movingCart=cartViews[next];
+            cartViews.Remove(next); cartViews[beyond]=movingCart;
+            carts.Remove(next); carts.Add(beyond);
+            cartFrom=At(next); cartTo=At(beyond);
+        }
+        bool door=power.Exit;
+        int docks=DockCount();
+        from=At(player); player=next; motion=StepTime;
+        power.Update(carts);
+        PlaySound(movingCart==null ? "step" : "push");
+        if(door!=power.Exit) PlaySound("door");
+        else if(movingCart!=null && docks>0) PlaySound("activate");
+        CheckAlarm();
+        RefreshPower();
+        foreach(var hazard in sector.Hazards)
+            if(player==hazard && power.Hazard) { Fail("Live test floor"); return true; }
+        if(player==sector.Exit && power.Exit)
+        {
+            unlocked=Mathf.Max(unlocked,sector.Index+1);
+            PlayerPrefs.SetInt(ProgressKey,unlocked); PlayerPrefs.Save();
+            PlaySound("clear");
+            if(sector.Index==FacilitySector.Count-1) Show(Mode.Won);
+            else EnterHub(sector.Index);
+        }
+        return true;
+    }
+
+    int DockCount()
+    {
+        int count=0;
+        foreach(var socket in sector.Sockets) if(carts.Contains(socket)) count++;
+        return count;
+    }
+
+    void CheckAlarm()
+    {
+        if(sector.Index==FacilitySector.Count-1 && power.Exit && alarm<0)
+        {
+            alarm=35;
+            notice="Evacuation window open. Reach the airlock.";
+            PlaySound("alarm");
+        }
+    }
+
+    void Fail(string reason)
+    {
+        notice=reason;
+        PlaySound("failure");
+        robot.Pose(facing,0,false,overloaded:true);
+        Show(Mode.Failed);
+    }
+
+    void Show(Mode state)
+    {
+        mode=state;
+        if(board!=null) board.gameObject.SetActive(state!=Mode.Menu && state!=Mode.Won &&
+            (state!=Mode.Hub || walkingHub));
+        DrawUi();
+    }
+}
