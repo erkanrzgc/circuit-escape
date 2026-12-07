@@ -1,0 +1,167 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public sealed partial class FacilityGame
+{
+    void Start()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int flag=Array.IndexOf(args,"-facility-verify");
+        if(flag>=0 && flag+1<args.Length)
+            StartCoroutine(VerifyFacility(args[flag+1],Array.IndexOf(args,"-facility-slice")>=0));
+    }
+
+    bool WalkTo(Vector2Int destination)
+    {
+        var queue=new Queue<Vector2Int>();
+        var previous=new Dictionary<Vector2Int,Vector2Int> { [player]=player };
+        queue.Enqueue(player);
+        while(queue.Count!=0 && !previous.ContainsKey(destination))
+        {
+            var cell=queue.Dequeue();
+            foreach(var offset in new[] {Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right})
+            {
+                var next=cell+offset;
+                if(previous.ContainsKey(next) || !sector.Walkable(next) || carts.Contains(next) ||
+                    next==sector.Machine || (next==sector.Exit && !power.Exit)) continue;
+                if(Array.Exists(sector.Panels,p=>p.Cell==next) || power.Hazard && Array.IndexOf(sector.Hazards,next)>=0) continue;
+                previous.Add(next,cell); queue.Enqueue(next);
+            }
+        }
+        if(!previous.ContainsKey(destination)) return false;
+        var route=new Stack<Vector2Int>();
+        for(var p=destination;p!=player;p=previous[p]) route.Push(p);
+        while(route.Count!=0)
+            if(!Step(route.Pop()-player)) return false;
+        return true;
+    }
+
+    void VerifySwitch(string gate)
+    {
+        var panel=Array.Find(sector.Panels,p=>p.Gate==gate);
+        foreach(var step in new[] {Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right})
+        {
+            if(!WalkTo(panel.Cell+step)) continue;
+            Require(power.Operate(panel),"Unable to toggle "+gate);
+            RefreshPower();
+            CheckAlarm();
+            return;
+        }
+        throw new InvalidOperationException("No route to "+gate);
+    }
+
+    void SolveSector(int index)
+    {
+        LoadSector(index);
+        Require(!power.Exit,"Exit started powered");
+        foreach(var cart in sector.Carts)
+        {
+            Require(WalkTo(cart+Vector2Int.left),"No access to power cart");
+            for(int i=0;i<3;i++) Require(Step(Vector2Int.right),"Unable to dock power cart");
+        }
+        switch(index)
+        {
+            case 0: case 1:
+                var link=Array.Find(sector.Panels,p=>p.Gate=="return0");
+                Require(!power.Operate(link),"Unsafe live return operation accepted");
+                VerifySwitch("source");
+                Require(power.Measure(link,true).Contains("OPEN CIRCUIT"),"Open return not detected");
+                VerifySwitch("return0");
+                Require(power.Measure(link,true).Contains("CLOSED"),"Repaired return not detected");
+                VerifySwitch("source");
+                break;
+            case 2:
+                VerifySwitch("source"); VerifySwitch("feed0"); VerifySwitch("source"); break;
+            case 3: VerifySwitch("control"); break;
+            case 4: case 7:
+                VerifySwitch("feed0");
+                Require(power.Machine && !power.Exit,"Branches not independent");
+                VerifySwitch("feed1"); break;
+            case 5:
+                Require(power.Hazard,"Test floor not live");
+                VerifySwitch("hazard");
+                Require(!power.Hazard,"Breaker failed to isolate test floor"); break;
+            case 6:
+                VerifySwitch("damaged"); VerifySwitch("transfer"); break;
+        }
+        Require(power.Exit,"Repair failed to power airlock");
+        if(index==7) Require(alarm>0,"Evacuation timer failed");
+        Require(WalkTo(sector.Exit),"No route to powered airlock");
+        Require(mode==(index==7 ? Mode.Won : Mode.Hub),"Exit did not complete sector");
+    }
+
+    static void Require(bool condition,string reason)
+    {
+        if(!condition) throw new InvalidOperationException(reason);
+    }
+
+    IEnumerator VerifyFacility(string path,bool slice)
+    {
+        Directory.CreateDirectory(path);
+        int prior=PlayerPrefs.GetInt(ProgressKey);
+        yield return new WaitForSecondsRealtime(.4f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-menu.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        LoadSector(0);
+        yield return new WaitForSecondsRealtime(.6f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-intake.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        scan=true; DrawUi(); RefreshPower();
+        yield return new WaitForSecondsRealtime(.35f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-schematic.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        try
+        {
+            CircuitNetworkChecks.Run();
+            FacilitySectorChecks.Run();
+            foreach(var name in AudioNames) Require(effects[name]!=null,"Missing audio cue "+name);
+            foreach(var clip in areaAmbience) Require(clip!=null,"Missing sector ambience");
+            Require(machineHum.clip!=null,"Missing machine ambience");
+            for(int i=0;i<(slice ? 1 : FacilitySector.Count);i++)
+            {
+                SolveSector(i);
+                Debug.Log("FACILITY SECTOR VERIFIED "+(i+1));
+            }
+            if(!slice)
+            {
+                LoadSector(5);
+                var cart=sector.Carts[0];
+                Require(WalkTo(cart+Vector2Int.left),"Live floor test setup failed");
+                for(int i=0;i<3;i++) Require(Step(Vector2Int.right),"Live floor cart failed");
+                var hazard=sector.Hazards[1];
+                Require(WalkTo(hazard+Vector2Int.left),"No path to live floor");
+                Require(Step(Vector2Int.right) && mode==Mode.Failed,"Live floor should fail");
+                LoadSector(5);
+                Require(player==sector.Entry && carts.SetEquals(sector.Carts) && !power.Hazard,"Sector reset failed");
+                LoadSector(7);
+                alarm=.4f;
+                Show(Mode.Pause);
+            }
+            PlayerPrefs.SetInt(ProgressKey,prior); PlayerPrefs.Save();
+            Debug.Log($"FACILITY VERIFIED {UnityEngine.Screen.width}x{UnityEngine.Screen.height}");
+        }
+        catch(Exception error)
+        {
+            PlayerPrefs.SetInt(ProgressKey,prior); PlayerPrefs.Save();
+            Debug.LogException(error);
+            Application.Quit(1);
+            yield break;
+        }
+        yield return new WaitForSecondsRealtime(.55f);
+        if(!slice)
+        {
+            if(alarm!=.4f) { Debug.LogError("Alarm changed while paused"); Application.Quit(1); yield break; }
+            Show(Mode.Play);
+            yield return new WaitForSecondsRealtime(.7f);
+            if(mode!=Mode.Failed) { Debug.LogError("Evacuation timeout failed"); Application.Quit(1); yield break; }
+            Debug.Log("FACILITY RECOVERY VERIFIED");
+            Show(Mode.Won);
+        }
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,slice ? "facility-hub.png" : "facility-victory.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        Application.Quit();
+    }
+}
