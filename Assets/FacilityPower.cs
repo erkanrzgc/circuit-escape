@@ -6,6 +6,7 @@ public sealed class FacilityPower
     public struct Wire
     {
         public int Link;
+        public int A,B;
         public bool Return;
         public Vector2Int From, To;
     }
@@ -51,7 +52,13 @@ public sealed class FacilityPower
                 if (sector.Index!=2 && sector.Index!=3 && branches==1) network.SetGate(gate,true);
             }
             Link(ret,ret+4,"return"+branch,true,socket,returnGate);
-            Link(ret+4,loadReturn,null,true,returnGate,load);
+            if(sector.Index==1 && branch==0)
+            {
+                var junction=Find("junction",load);
+                Link(ret+4,ret+5,"junction",true,returnGate,junction);
+                Link(ret+5,loadReturn,null,true,junction,load);
+            }
+            else Link(ret+4,loadReturn,null,true,returnGate,load);
             if (sector.Index!=0 && sector.Index!=1) network.SetGate("return"+branch,true);
         }
         if (sector.Index==3)
@@ -81,7 +88,7 @@ public sealed class FacilityPower
 
     void Link(int a,int b,string gate,bool ret,Vector2Int from,Vector2Int to)
     {
-        wires.Add(new Wire{ Link=network.AddLink(a,b,gate),Return=ret,From=from,To=to });
+        wires.Add(new Wire{ Link=network.AddLink(a,b,gate),A=a,B=b,Return=ret,From=from,To=to });
     }
 
     public void Update(HashSet<Vector2Int> carts)
@@ -92,6 +99,7 @@ public sealed class FacilityPower
 
     public bool Active(string gate) => gate=="source" ? network.SourceEnabled : network.Gate(gate);
     public bool Energized(Wire wire) => network.LinkEnergized(wire.Link);
+    public bool ConnectedReturn(Wire wire) => wire.Return && network.Grounded(wire.A) && network.Grounded(wire.B);
     public bool Operate(FacilitySector.Panel panel)
     {
         if(panel.Service && SourceEnabled) return false;
@@ -112,6 +120,8 @@ public sealed class FacilityPower
             return role + (Active(panel.Gate) ? " LINK CLOSED" : " LINK OPEN");
         }
         int feed=4+panel.Branch*8, ret=feed+1;
+        if(panel.Gate=="hazard" || panel.Gate=="damaged") { feed=24; ret=25; }
+        if(panel.Gate=="control") { feed=20; ret=21; }
         if(continuity)
             return (network.Connected(0,feed) ? "FEED CLOSED" : "FEED OPEN") + "  /  " +
                    (network.Connected(1,ret) ? "RETURN CLOSED" : "RETURN OPEN");
@@ -119,5 +129,17 @@ public sealed class FacilityPower
         if(network.Powered(feed,ret)) return "24 V DC  /  LOAD POWERED";
         if(network.Live(feed)) return "24 V TO SOURCE RETURN  /  LOCAL RETURN OPEN";
         return "0 V AT LOAD FEED  /  TRACE UPSTREAM";
+    }
+
+    public void RestoreCompleted(HashSet<Vector2Int> carts)
+    {
+        carts.Clear();
+        foreach(var socket in sector.Sockets) carts.Add(socket);
+        foreach(var panel in sector.Panels)
+        {
+            if(panel.Gate=="source") continue;
+            network.SetGate(panel.Gate,panel.Gate!="hazard" && panel.Gate!="damaged");
+        }
+        Update(carts);
     }
 }

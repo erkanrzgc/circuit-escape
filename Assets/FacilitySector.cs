@@ -91,6 +91,8 @@ public sealed class FacilitySector
         Add(3,aisle-1,"Main isolator","source","switch",true);
         if (index == 0 || index == 1)
             Add(index==0 ? 12 : 16,h-4,"Return service panel","return0","terminal",false,true);
+        if (index == 1)
+            Add(19,aisle-4,"Return junction J2","junction","terminal",false,true);
         if (index == 2) Add(12,h-4,"Fuse carrier F1","feed0","fuse",false,true);
         if (index == 3) Add(13,h-4,"Relay control K1","control","switch");
         if (dual)
