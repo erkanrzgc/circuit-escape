@@ -55,7 +55,7 @@ public sealed partial class FacilityGame
 
     void SolveSector(int index)
     {
-        LoadSector(index);
+        LoadSector(index,false);
         Require(!power.Exit,"Exit started powered");
         foreach(var cart in sector.Carts)
         {
@@ -71,6 +71,7 @@ public sealed partial class FacilityGame
                 Require(power.Measure(link,true).Contains("OPEN CIRCUIT"),"Open return not detected");
                 VerifySwitch("return0");
                 Require(power.Measure(link,true).Contains("CLOSED"),"Repaired return not detected");
+                if(index==1) VerifySwitch("junction");
                 VerifySwitch("source");
                 break;
             case 2:
@@ -83,7 +84,9 @@ public sealed partial class FacilityGame
             case 5:
                 Require(power.Hazard,"Test floor not live");
                 VerifySwitch("hazard");
-                Require(!power.Hazard,"Breaker failed to isolate test floor"); break;
+                Require(!power.Hazard,"Breaker failed to isolate test floor");
+                Require(power.Measure(Array.Find(sector.Panels,p=>p.Gate=="hazard"),false).StartsWith("0 V"),
+                    "Isolated floor probe did not report zero voltage"); break;
             case 6:
                 VerifySwitch("damaged"); VerifySwitch("transfer"); break;
         }
@@ -105,13 +108,21 @@ public sealed partial class FacilityGame
         yield return new WaitForSecondsRealtime(.4f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-menu.png"));
         yield return new WaitForSecondsRealtime(.5f);
-        LoadSector(0);
+        LoadSector(0,false);
         yield return new WaitForSecondsRealtime(.6f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-intake.png"));
         yield return new WaitForSecondsRealtime(.5f);
         scan=true; DrawUi(); RefreshPower();
         yield return new WaitForSecondsRealtime(.35f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-schematic.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        var terminal=Array.Find(sector.Panels,p=>p.Gate=="return0");
+        activePanel=terminal;
+        continuity=true;
+        VerifySwitch("source");
+        Show(Mode.Diagnostics);
+        yield return new WaitForSecondsRealtime(.4f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-diagnostics.png"));
         yield return new WaitForSecondsRealtime(.5f);
         try
         {
@@ -120,6 +131,8 @@ public sealed partial class FacilityGame
             foreach(var name in AudioNames) Require(effects[name]!=null,"Missing audio cue "+name);
             foreach(var clip in areaAmbience) Require(clip!=null,"Missing sector ambience");
             Require(machineHum.clip!=null,"Missing machine ambience");
+            EnterHub();
+            Require(HubFloor(HubDoors[0]+Vector2Int.up),"First substation door has no access");
             for(int i=0;i<(slice ? 1 : FacilitySector.Count);i++)
             {
                 SolveSector(i);
@@ -127,16 +140,20 @@ public sealed partial class FacilityGame
             }
             if(!slice)
             {
-                LoadSector(5);
+                LoadSector(1);
+                Require(power.Exit && DockCount()==sector.Sockets.Length,"Completed sector did not restore");
+                EnterHub(1);
+                Require(HubFloor(new Vector2Int(7,4)),"Restored corridor shortcut missing");
+                LoadSector(5,false);
                 var cart=sector.Carts[0];
                 Require(WalkTo(cart+Vector2Int.left),"Live floor test setup failed");
                 for(int i=0;i<3;i++) Require(Step(Vector2Int.right),"Live floor cart failed");
                 var hazard=sector.Hazards[1];
                 Require(WalkTo(hazard+Vector2Int.left),"No path to live floor");
                 Require(Step(Vector2Int.right) && mode==Mode.Failed,"Live floor should fail");
-                LoadSector(5);
+                LoadSector(5,false);
                 Require(player==sector.Entry && carts.SetEquals(sector.Carts) && !power.Hazard,"Sector reset failed");
-                LoadSector(7);
+                LoadSector(7,false);
                 alarm=.4f;
                 Show(Mode.Pause);
             }
