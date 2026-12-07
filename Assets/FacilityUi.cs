@@ -5,6 +5,7 @@ using UnityEngine.Events;
 public sealed partial class FacilityGame
 {
     RectTransform mapPlayer;
+    Transform schemeView;
     RectTransform Box(Transform parent,string name,float x,float y,float w,float h)
     {
         var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
@@ -54,7 +55,7 @@ public sealed partial class FacilityGame
         if(ui!=null) { ui.gameObject.SetActive(false); Destroy(ui.gameObject); }
         var root=Box(canvas,"Current interface",0,0,0,0);
         Stretch(root); ui=root;
-        status=null; mapPlayer=null;
+        status=null; mapPlayer=null; schemeView=null;
         if(mode==Mode.Hub && walkingHub)
         {
             var header=Edge("Substation status",true,78);
@@ -184,7 +185,9 @@ public sealed partial class FacilityGame
 
     void DrawSchematic()
     {
+        if(schemeView!=null) { schemeView.gameObject.SetActive(false); Destroy(schemeView.gameObject); }
         var map=ColorBox(ui,"Sector schematic",436,4,365,300,new Color32(12,24,35,248)).transform;
+        schemeView=map;
         TextAt(map,"SECTOR SCHEMATIC",0,124,340,35,21,White);
         float scale=Mathf.Min(306f/sector.Width,194f/sector.Height);
         Vector2 Point(Vector2Int cell) => new Vector2((cell.x-(sector.Width-1)*.5f)*scale,
@@ -220,7 +223,8 @@ public sealed partial class FacilityGame
             var a=Point(wire.From); var b=Point(wire.To);
             a.y+=wire.Return ? -2 : 2; b.y+=wire.Return ? -2 : 2;
             var elbow=new Vector2(b.x,a.y);
-            Color color=power.Energized(wire) ? Mint : wire.Return ? new Color32(122,156,223,255) : Amber;
+            Color color=power.Energized(wire) ? Mint : power.ConnectedReturn(wire) ? new Color32(122,156,223,255) :
+                wire.Return ? new Color32(82,103,132,255) : Amber;
             Wire(a,elbow,color,wire.Return); Wire(elbow,b,color,wire.Return);
         }
         foreach(var item in sector.Panels)
@@ -232,6 +236,6 @@ public sealed partial class FacilityGame
         ColorBox(map,"Airlock marker",end.x,end.y,8,8,power.Exit ? Mint : Amber);
         var start=Point(player);
         mapPlayer=ColorBox(map,"Robot marker",start.x,start.y,7,7,White).rectTransform;
-        TextAt(map,"LIVE SOLID   /   RETURN DOTTED   /   FAULT AMBER",0,-126,350,28,12,Dim);
+        TextAt(map,"LIVE GREEN   /   RETURN DOTTED   /   FEED OFF AMBER",0,-126,350,28,12,Dim);
     }
 }

@@ -129,7 +129,7 @@ public sealed partial class FacilityGame
         stripes.Add(sprite); stripeReturns.Add(ret);
     }
 
-    void RefreshPower()
+    void RefreshPower(bool updateSchematic=true)
     {
         if(door==null) return;
         door.sprite=FacilityArt.Get(power.Exit ? "door-on" : "door",sector.Theme);
@@ -147,11 +147,13 @@ public sealed partial class FacilityGame
         {
             bool live=power.Energized(power.Wires[i/2]);
             stripes[i].color=live ? (scan ? Mint : new Color32(49,166,148,255)) :
-                stripeReturns[i] ? new Color32(91,122,160,255) : new Color32(89,70,46,255);
+                power.ConnectedReturn(power.Wires[i/2]) ? new Color32(120,174,241,255) :
+                stripeReturns[i] ? new Color32(72,87,108,255) : new Color32(89,70,46,255);
             var scale=stripes[i].transform.localScale;
             scale.y=scan ? (stripeReturns[i] ? .09f : .13f) : (stripeReturns[i] ? .045f : .077f);
             stripes[i].transform.localScale=scale;
         }
+        if(updateSchematic && scan && mode==Mode.Play && status!=null) DrawSchematic();
     }
 
     void UpdateView()
