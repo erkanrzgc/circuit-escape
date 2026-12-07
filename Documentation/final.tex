@@ -1,0 +1,49 @@
+\documentclass[10pt,a4paper]{article}
+\newcommand{\GroupName}{Pixel Forge Studio}
+\newcommand{\GroupCode}{GX}
+\newcommand{\GameName}{Circuit Escape}
+\newcommand{\DocVersion}{2.0}
+\newcommand{\DocDate}{08.12.2026}
+\newcommand{\PreparedBy}{Erkan RISNGITS, Adrian CUERVO GARCIA and Muhammet Arif ERGİN}
+\newcommand{\GroupLogo}{figures/pixel_forge_studio_logo_1000px.png}
+\newif\ifshowguidance
+\showguidancefalse
+\input{style}
+\begin{document}
+\makecover
+\maketoc
+\setcounter{section}{1}
+\section{Concept Document}
+\subsection{Game Concept}
+Circuit Escape is a top-down 2D puzzle game about a humanoid maintenance robot restoring a disabled research facility. The player moves power carts, follows conductors and diagnoses faults at service panels.
+\subsection{Operations}
+Restore eight sectors through a central substation and evacuate through the final airlock. Each sector has an independent electrical network and an entry checkpoint. Completed sectors remain available from the substation.
+\section{Design Document}
+\subsection{Game Design Definitions}
+Robot movement and cart pushing use tile collision. Each power cart connects both rails of its docking point. An airlock requires its local load to be powered and, in two sectors, both branches must be restored.
+\subsection{Game Flow}
+The start menu leads to the central substation. Walk to an unlocked sector door and press E to enter. A powered exit returns the player to the substation and unlocks the next corridor. Restore both loads in the final sector to start a 35-second evacuation window. A live floor or expired evacuation window ends the attempt.
+\subsection{Level Design}
+The eight sectors cover docking, open return, fuse replacement, the relay interlock, independent branches, hazard isolation, feed transfer and evacuation. Sector layouts range from 24 by 16 to 36 by 24 cells and connect through the walkable substation.
+\section{Technical Document}
+\subsection{Code Structure}
+The game uses Unity 6 and C\#. A deterministic circuit solver evaluates continuity across closed contacts and checks each load for both live feed and a grounded return. The relay coil controls its own contact. Shorts and unstable feedback are detected. The in-game 24 V display represents a discrete model of electrical states.
+\subsection{Diagnostics}
+Press E next to a device to open its panel. Use the voltage view to check the load's electrical state. Open the main isolator before servicing a fuse or return link and before checking continuity. Tab opens a sector schematic showing feed and return routes.
+\subsection{Visual Content}
+The humanoid robot and industrial machinery use original illustrated sprites. Robot poses cover four facings, walking, pushing, operating and overload. The camera tracks the robot, and nearby foreground walls fade to preserve visibility.
+\IfFileExists{figures/final-menu.png}{\begin{center}\includegraphics[width=.82\linewidth]{figures/final-menu.png}\end{center}}{}
+\IfFileExists{figures/final-relay.png}{\begin{center}\includegraphics[width=.82\linewidth]{figures/final-relay.png}\end{center}}{}
+\IfFileExists{figures/final-schematic.png}{\begin{center}\includegraphics[width=.82\linewidth]{figures/final-schematic.png}\end{center}}{}
+\IfFileExists{figures/final-diagnostics.png}{\begin{center}\includegraphics[width=.82\linewidth]{figures/final-diagnostics.png}\end{center}}{}
+\subsection{Audio Content}
+Three original synthesized sector beds and one machine loop are supplied as Ogg Vorbis. Ten WAV cues include footsteps, cart movement, relay, breaker, evacuation alarm and completion. The Audio Settings panel stores separate ambience and effects levels.
+\subsection{Build and Run}
+Open the CircuitEscape project with Unity 6000.0.84f1. Keep the generated Windows player files together and launch \texttt{Circuit Escape.exe}. Move with the arrow keys or WASD, restart with R and pause with Escape.
+
+Build entry point: \texttt{CircuitEscapeBuild.BuildWindows}.
+\subsection{Testing and Known Issues}
+The standalone Windows player includes a verification mode that walks navigable routes, docks power carts, operates panels and reaches the local exit in all eight sectors. It also checks the circuit solver, release audio imports, live floor failure, sector reset and the evacuation timer.
+
+The automated Windows runs covered all eight sectors at 1280 by 720 and 1920 by 1080. This verifies the game logic and screenshot dimensions. The complete manual keyboard playthrough and subjective sound check are separate from these runs.
+\end{document}
