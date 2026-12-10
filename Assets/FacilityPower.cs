@@ -20,6 +20,7 @@ public sealed class FacilityPower
     public bool Hazard => network.Powered(24,25);
     public bool Machine => network.Powered(4,5);
     public bool Exit => Machine && (branches == 1 || network.Powered(12,13));
+    public bool LoadFeedPresent => network.Live(4);
 
     public FacilityPower(FacilitySector sector)
     {
@@ -117,6 +118,7 @@ public sealed class FacilityPower
             if(continuity) return Active(panel.Gate) ? "CONTINUITY  /  CLOSED" : "CONTINUITY  /  OPEN CIRCUIT";
             string role=panel.Gate.StartsWith("return") ? "RETURN" : "FEED";
             if(!SourceEnabled) return "0 V  /  SUPPLY ISOLATED";
+            if(role=="RETURN" && LoadFeedPresent && !Active(panel.Gate)) return "24 V ON FEED  /  RETURN LINK OPEN";
             return role + (Active(panel.Gate) ? " LINK CLOSED" : " LINK OPEN");
         }
         int feed=4+panel.Branch*8, ret=feed+1;

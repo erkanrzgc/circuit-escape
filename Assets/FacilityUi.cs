@@ -6,6 +6,7 @@ public sealed partial class FacilityGame
 {
     RectTransform mapPlayer;
     Transform schemeView;
+    Text objective;
     RectTransform Box(Transform parent,string name,float x,float y,float w,float h)
     {
         var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
@@ -55,7 +56,7 @@ public sealed partial class FacilityGame
         if(ui!=null) { ui.gameObject.SetActive(false); Destroy(ui.gameObject); }
         var root=Box(canvas,"Current interface",0,0,0,0);
         Stretch(root); ui=root;
-        status=null; mapPlayer=null; schemeView=null;
+        status=null; mapPlayer=null; schemeView=null; objective=null;
         if(mode==Mode.Hub && walkingHub)
         {
             var header=Edge("Substation status",true,78);
@@ -74,7 +75,7 @@ public sealed partial class FacilityGame
                 -15,14,970,33,25,White);
             status=TextAt(header,"",0,-20,1200,27,16,Mint);
             var footer=Edge("Controls",false,64);
-            TextAt(footer,FacilitySector.Briefs[sector.Index],0,13,1160,24,17,White);
+            objective=TextAt(footer,TrainingHint(),0,13,1160,24,17,White);
             TextAt(footer,"WASD  MOVE       E  INSPECT       TAB  CIRCUIT MAP       R  RESTART       ESC  PAUSE",
                 0,-14,1170,24,13,Dim);
             UpdateHud();
@@ -171,6 +172,7 @@ public sealed partial class FacilityGame
     void UpdateHud()
     {
         if(status==null) return;
+        if(objective!=null) objective.text=TrainingHint();
         string clock=alarm<0 ? "" : $"  ·  EVACUATE {Mathf.CeilToInt(alarm):00}s";
         status.color=alarm>=0 && alarm<=5 ? Amber : Mint;
         status.text=$"POWER CARTS  {DockCount()}/{sector.Sockets.Length}    /    AIRLOCK  {(power.Exit ? "OPEN" : "SEALED")}{clock}" +
@@ -181,6 +183,22 @@ public sealed partial class FacilityGame
             mapPlayer.anchoredPosition=new Vector2((player.x-(sector.Width-1)*.5f)*scale,
                 ((sector.Height-1)*.5f-player.y)*scale-3);
         }
+    }
+
+    string TrainingHint()
+    {
+        if(sector.Index==0)
+        {
+            if(power.Exit) return "Circuit complete. Follow the live cable to the airlock.";
+            if(DockCount()==0) return "Push the amber power cart onto its marked socket.";
+            if(power.Active("return0")) return "Return repaired. Close the main isolator to restore supply.";
+            return power.SourceEnabled && power.LoadFeedPresent ? "Feed is live. The return is open. Isolate power before inspection." :
+                "At the return service panel, select Continuity and close the open link.";
+        }
+        if(sector.Index==5 && DockCount()>0)
+            return power.Hazard ? "Live floor ahead. Open the test-floor breaker and keep the airlock powered." :
+                "Test floor isolated. The airlock has power. Cross the marked lane.";
+        return FacilitySector.Briefs[sector.Index];
     }
 
     void DrawSchematic()
@@ -231,6 +249,12 @@ public sealed partial class FacilityGame
         {
             var p=Point(item.Cell);
             ColorBox(map,"Service panel marker",p.x,p.y,6,6,power.Active(item.Gate) ? Mint : White);
+        }
+        if(sector.Index==0 && DockCount()>0 && !power.Active("return0"))
+        {
+            var panel=System.Array.Find(sector.Panels,p=>p.Gate=="return0");
+            var point=Point(panel.Cell);
+            TextAt(map,"!",point.x+8,point.y+10,18,20,16,Amber);
         }
         var end=Point(sector.Exit);
         ColorBox(map,"Airlock marker",end.x,end.y,8,8,power.Exit ? Mint : Amber);
