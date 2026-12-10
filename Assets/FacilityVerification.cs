@@ -62,6 +62,11 @@ public sealed partial class FacilityGame
             Require(WalkTo(cart+Vector2Int.left),"No access to power cart");
             for(int i=0;i<3;i++) Require(Step(Vector2Int.right),"Unable to dock power cart");
         }
+        if(index==0)
+        {
+            Require(DockCount()==1 && !power.Exit,"Intake must distinguish docking from completing the return");
+            Require(TrainingHint().Contains("return"),"Intake hint must advance after docking");
+        }
         switch(index)
         {
             case 0: case 1:
@@ -83,8 +88,9 @@ public sealed partial class FacilityGame
                 VerifySwitch("feed1"); break;
             case 5:
                 Require(power.Hazard,"Test floor not live");
+                Require(power.Exit,"Isolation puzzle must begin with a powered airlock");
                 VerifySwitch("hazard");
-                Require(!power.Hazard,"Breaker failed to isolate test floor");
+                Require(!power.Hazard && power.Exit,"Breaker must isolate only the test floor");
                 Require(power.Measure(Array.Find(sector.Panels,p=>p.Gate=="hazard"),false).StartsWith("0 V"),
                     "Isolated floor probe did not report zero voltage"); break;
             case 6:
