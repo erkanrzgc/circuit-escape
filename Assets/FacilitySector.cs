@@ -50,7 +50,8 @@ public sealed class FacilitySector
         int aisle = h / 2;
         var level = new FacilitySector {
             Index = index, Tiles = new char[w,h], Entry = index==0 ? new Vector2Int(2,4) : new Vector2Int(2,aisle),
-            Exit = new Vector2Int(w-2,aisle), Machine = new Vector2Int(w-4,aisle-4)
+            Exit = new Vector2Int(index==5 || index==6 || index==7 ? w-2 : w-4,aisle),
+            Machine = new Vector2Int(w-4,aisle-4)
         };
         for (int y=0; y<h; y++)
         for (int x=0; x<w; x++)
