@@ -50,8 +50,8 @@ public sealed partial class FacilityGame
         var next=player+direction;
         if(!HubFloor(next) || next==new Vector2Int(14,8)) return;
         foreach(var doorCell in HubDoors) if(next==doorCell) return;
-        from=At(player); player=next; facing=direction; motion=StepTime;
-        PlaySound("step");
+        facing=direction;
+        BeginStep(next,false);
         UpdateHubLabel();
     }
 

@@ -16,7 +16,8 @@ public sealed partial class FacilityGame
     readonly List<bool> stripeReturns=new List<bool>();
     Transform board,canvas,ui;
     Camera cameraView;
-    AudioSource hum,fx,machineHum;
+    AudioSource hum,previousHum,fx,machineHum;
+    float ambienceTransition=1;
     readonly AudioClip[] areaAmbience=new AudioClip[3];
     SpriteRenderer door,machine;
     SpriteRenderer[] sockets,hazards,controls;
@@ -43,10 +44,11 @@ public sealed partial class FacilityGame
         line=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),
             new Vector2(.5f,.5f),Texture2D.whiteTexture.width);
         hum=gameObject.AddComponent<AudioSource>();
+        previousHum=gameObject.AddComponent<AudioSource>();
         machineHum=gameObject.AddComponent<AudioSource>();
         fx=gameObject.AddComponent<AudioSource>();
         foreach(string name in AudioNames) effects[name]=Resources.Load<AudioClip>("Audio/"+name);
-        hum.loop=machineHum.loop=true;
+        hum.loop=previousHum.loop=machineHum.loop=true;
         areaAmbience[0]=Resources.Load<AudioClip>("Audio/ambience");
         areaAmbience[1]=Resources.Load<AudioClip>("Audio/ambience-testing");
         areaAmbience[2]=Resources.Load<AudioClip>("Audio/ambience-containment");
@@ -112,6 +114,7 @@ public sealed partial class FacilityGame
         robot.transform.position=At(player)+Vector3.down*.27f;
         robot.Pose(facing,-1,false);
         cameraView.transform.position=At(player)+Vector3.back*10;
+        CreateLighting();
         RefreshPower();
     }
 
@@ -158,18 +161,23 @@ public sealed partial class FacilityGame
 
     void UpdateView()
     {
+        UpdateAmbience();
         if(robot==null || sector==null) return;
-        AudioClip desired=areaAmbience[sector.Theme];
-        if(desired!=null && hum.clip!=desired) { hum.clip=desired; hum.Play(); }
+        UpdateLighting();
         machineHum.volume=mode==Mode.Play && power!=null && power.Machine ?
             Mathf.Clamp01(1-Vector2Int.Distance(player,sector.Machine)/11)*hum.volume*.50f : 0;
         if((mode==Mode.Play || mode==Mode.Hub) && motion>0)
         {
             motion=Mathf.Max(0,motion-Time.unscaledDeltaTime);
-            float t=1-motion/StepTime;
+            float t=1-motion/moveDuration;
             robot.transform.position=Vector3.Lerp(from,At(player),Mathf.SmoothStep(0,1,t))+Vector3.down*.27f;
             if(movingCart!=null) movingCart.transform.position=Vector3.Lerp(cartFrom,cartTo,Mathf.SmoothStep(0,1,t));
-            robot.Pose(facing,t*.999f,movingCart!=null);
+            robot.Pose(facing,(leftFoot ? .5f : 0)+t*.499f,movingCart!=null);
+            if(!contactPlayed && t>=.76f)
+            {
+                contactPlayed=true;
+                PlaySound(movingCart==null ? "step" : "push");
+            }
         }
         else if(mode==Mode.Play || mode==Mode.Diagnostics || mode==Mode.Hub)
         {
@@ -193,5 +201,23 @@ public sealed partial class FacilityGame
             if(pair.Value.color==tint) continue;
             pair.Value.color=tint;
         }
+    }
+
+    void UpdateAmbience()
+    {
+        var desired=areaAmbience[sector==null || mode==Mode.Menu || walkingHub ? 0 : sector.Theme];
+        if(desired!=null && desired!=hum.clip)
+        {
+            (hum,previousHum)=(previousHum,hum);
+            hum.clip=desired;
+            hum.volume=0;
+            hum.Play();
+            ambienceTransition=0;
+        }
+        ambienceTransition=Mathf.Min(1,ambienceTransition+Time.unscaledDeltaTime/.65f);
+        float ceiling=PlayerPrefs.GetFloat("Ambience",.42f)*.75f;
+        hum.volume=ceiling*ambienceTransition;
+        previousHum.volume=ceiling*(1-ambienceTransition);
+        if(ambienceTransition==1 && previousHum.isPlaying) previousHum.Stop();
     }
 }

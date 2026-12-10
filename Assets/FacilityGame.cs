@@ -5,7 +5,7 @@ public sealed partial class FacilityGame : MonoBehaviour
 {
     enum Mode { Menu, Hub, Play, Pause, Diagnostics, Settings, Failed, Won }
     const string ProgressKey = "Facility.Stage.v1";
-    const float StepTime=.155f;
+    const float StepTime=.155f, PushTime=.22f;
     Mode mode, settingsReturn;
     FacilitySector sector;
     FacilityPower power;
@@ -13,7 +13,8 @@ public sealed partial class FacilityGame : MonoBehaviour
     Vector2Int player, facing=Vector2Int.down;
     int unlocked, selected;
     bool scan, continuity;
-    float motion, alarm=-1, workPose;
+    float motion, moveDuration=StepTime, alarm=-1, workPose;
+    bool leftFoot, contactPlayed;
     string notice="";
     Vector3 from, cartFrom, cartTo;
     SpriteRenderer movingCart;
@@ -103,12 +104,15 @@ public sealed partial class FacilityGame : MonoBehaviour
     void OperatePanel()
     {
         bool door=power.Exit;
+        bool floor=power.Hazard;
         if(power.Operate(activePanel))
         {
             notice=activePanel.Name+(power.Active(activePanel.Gate) ? " closed" : " opened");
             workPose=.35f;
-            PlaySound(door!=power.Exit ? "door" : activePanel.Gate=="control" ? "relay" :
+            PlaySound(activePanel.Gate=="control" ? "relay" :
                 activePanel.Gate=="source" || activePanel.Gate=="hazard" || activePanel.Gate=="damaged" ? "breaker" : "activate");
+            if(door!=power.Exit) PlaySound("door");
+            if(floor && !power.Hazard) PlaySound("clear");
         }
         else notice="Open the main isolator before servicing this link.";
         CheckAlarm();
@@ -166,9 +170,8 @@ public sealed partial class FacilityGame : MonoBehaviour
                 if(socket==after) docks--;
             }
         }
-        from=At(player); player=next; motion=StepTime;
+        BeginStep(next,movingCart!=null);
         power.Update(carts);
-        PlaySound(movingCart==null ? "step" : "push");
         if(door!=power.Exit) PlaySound("door");
         else if(movingCart!=null && docks!=DockCount()) PlaySound("activate");
         CheckAlarm();
@@ -184,6 +187,16 @@ public sealed partial class FacilityGame : MonoBehaviour
             else EnterHub(sector.Index);
         }
         return true;
+    }
+
+    void BeginStep(Vector2Int next,bool pushing)
+    {
+        from=At(player);
+        player=next;
+        moveDuration=pushing ? PushTime : StepTime;
+        motion=moveDuration;
+        leftFoot=!leftFoot;
+        contactPlayed=false;
     }
 
     int DockCount()
