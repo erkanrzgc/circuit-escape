@@ -62,7 +62,7 @@ public sealed partial class FacilityGame : MonoBehaviour
             if(Input.GetKeyDown(KeyCode.E))
             {
                 int gate=HubGate();
-                if(gate>=0 && gate<=unlocked) LoadSector(gate);
+                if(gate>=0 && gate<=unlocked) LoadSector(gate,false);
                 return;
             }
             if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)) HubStep(Vector2Int.down);

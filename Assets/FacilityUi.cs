@@ -87,6 +87,7 @@ public sealed partial class FacilityGame
         {
             status=FloatingLabel(-479,308,262,17,Mint);
             objective=FloatingLabel(0,-305,780,17,White);
+            DrawEnergy();
             UpdateHud();
             if(scan) DrawSchematic();
             return;
@@ -110,7 +111,12 @@ public sealed partial class FacilityGame
                 ButtonAt(card,"Explore hub",-165,-173,300,()=>EnterHub());
                 ButtonAt(card,"Main menu",165,-173,300,()=>Show(Mode.Menu));
                 break;
+            case Mode.Repair:
+                DrawRepair(card);
+                DrawEnergy();
+                break;
             case Mode.Diagnostics:
+                DrawEnergy();
                 TextAt(card,activePanel.Name.ToUpperInvariant(),0,163,780,65,38,White);
                 TextAt(card,power.Measure(activePanel,continuity),0,95,785,62,24,Mint);
                 TextAt(card,notice,0,39,770,36,17,Dim);
@@ -135,10 +141,10 @@ public sealed partial class FacilityGame
                 {
                     TextAt(card,"WASD   Move       E   Inspect       Tab   Map       R   Restart",0,52,760,28,16,Dim);
                     ButtonAt(card,"Resume",0,17,340,()=>Show(Mode.Play),true);
-                    ButtonAt(card,"Restart sector",0,-38,340,()=>LoadSector(sector.Index));
+                    ButtonAt(card,"Restart sector",0,-38,340,()=>LoadSector(sector.Index,false));
                     ButtonAt(card,"Audio settings",0,-93,340,()=>Settings(Mode.Pause));
                 }
-                else if(!won) ButtonAt(card,"Retry sector",0,0,340,()=>LoadSector(sector.Index),true);
+                else if(!won) ButtonAt(card,expired || station==null ? "Restart sector" : savedCarts==null ? "Retry from entry" : "Restore checkpoint",0,0,340,Recover,true);
                 ButtonAt(card,"Hub",0,-157,340,()=>EnterHub(sector.Index));
                 break;
         }
@@ -193,13 +199,13 @@ public sealed partial class FacilityGame
     {
         if(status==null) return;
         bool near=FindPanel();
-        objective.text=near ? $"[E]   {activePanel.Name}" : TrainingHint();
-        objective.transform.parent.gameObject.SetActive(!scan);
+        objective.text=ServicePrompt(near);
+        objective.transform.parent.gameObject.SetActive(!scan && objective.text.Length>0);
         objective.transform.parent.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(
             RectTransform.Axis.Horizontal,Mathf.Min(800,objective.preferredWidth+42));
         status.color=alarm>=0 && alarm<=5 ? Amber : Mint;
         status.text=alarm>=0 ? $"Exit   {Mathf.CeilToInt(alarm):00}s" :
-            power.Exit ? "Exit open" : $"{sector.Index+1:00}      Carts   {DockCount()} / {sector.Sockets.Length}      [Tab]  Map";
+            ExitReady ? "Exit open" : $"{sector.Index+1:00}    Carts {DockCount()}/{sector.Sockets.Length}    [H] {hints}    [Tab]";
         if(mapPlayer!=null)
         {
             float scale=Mathf.Min(306f/sector.Width,194f/sector.Height);
@@ -279,12 +285,28 @@ public sealed partial class FacilityGame
             var point=Point(panel.Cell);
             TextAt(map,"!",point.x+8,point.y+10,18,20,16,Amber);
         }
+        if(station!=null)
+        {
+            void Icon(Vector2Int cell,string key)
+            {
+                var p=Point(cell);
+                ColorBox(map,key,p.x,p.y,16,16,Color.white).sprite=FacilityArt.Get(key,sector.Theme);
+            }
+            for(int i=0;i<3;i++)
+                if(station.Needed(i)) Icon(station.Locations[i],StationCircuit.Parts[i]);
+            Icon(station.Console,station.Startup<0 ? "repair" : "repair-on");
+            Icon(station.Pad,station.Ready ? "charger-on" : "charger");
+            foreach(var tile in gridTrap)
+            {
+                Vector3 pos=tile.transform.position;
+                var p=Point(new Vector2Int((int)pos.x,-(int)pos.y));
+                ColorBox(map,"Pulse grid",p.x,p.y,5,5,new Color(1,.35f,.28f));
+            }
+        }
         var end=Point(sector.Exit);
-        ColorBox(map,"Airlock marker",end.x,end.y,8,8,power.Exit ? Mint : Amber);
+        ColorBox(map,"Airlock marker",end.x,end.y,8,8,ExitReady ? Mint : Amber);
         var start=Point(player);
         mapPlayer=ColorBox(map,"Robot marker",start.x,start.y,7,7,White).rectTransform;
         TextAt(map,"LIVE GREEN   /   RETURN DOTTED   /   FEED OFF AMBER",0,-126,350,28,12,Dim);
     }
 }
-
-
