@@ -170,7 +170,7 @@ public sealed partial class FacilityGame
         Walk(right); Walk(Vector2Int.up);
         TrainingKey(KeyCode.E);
         Require(lesson==4 && battery==15,"Switch exercise failed");
-        Walk(right,3);
+        Walk(right,2); Walk(Vector2Int.up,3); Walk(right);
         TrainingClock(3);
         Require(lesson==5,"Charge exercise failed");
         Walk(right); Walk(Vector2Int.down,3);

@@ -13,7 +13,7 @@ public sealed partial class FacilityGame
         "Move to the marker   /   WASD or arrow keys",
         "Hold Shift and move right to sprint",
         "Stand left of the battery and push it right onto the socket",
-        "Stand beside the switch and press E to turn it on",
+        "Walk around the battery to the switch, then press E",
         "Battery low! Stand on the lightning pad to recharge",
         "Charger offline. Walk over the spare cable",
         "Press E beside the striped panel. Rotate tiles to link IN and OUT",
@@ -76,8 +76,8 @@ public sealed partial class FacilityGame
         }
         if(lesson==8) pulseTime=3.6f;
 
-        if(lesson==11) Message("Follow the arrow to the exit");
-        if(lesson==11) { scan=false; RefreshPower(false); }
+
+        if(lesson==11) { scan=false; RefreshPower(false); PlaySound("door"); }
         DrawUi();
     }
 
@@ -101,7 +101,7 @@ public sealed partial class FacilityGame
     void Guide()
     {
         taskLabel.text=lesson==7 && !station.Ready ? $"Charger starting   {Mathf.CeilToInt(station.Startup)}s" :
-            lesson==2 && player.x!=5 ? "Move behind the battery, then hold D to push right" :
+            lesson==2 && player.x==6 ? "Keep pushing right   /   Hold D" :
             lesson==8 && PulseLive ? "Red grid   /   Wait for the lights to go dark" : Lessons[lesson];
         guide.gameObject.SetActive(!scan && lesson!=10);
         var p=cameraView.WorldToViewportPoint(At(Goal()));
@@ -147,6 +147,7 @@ public sealed partial class FacilityGame
     {
         Vector2Int next=player+dir;
         if(!sector.Walkable(next) || next==station.Console || next==sector.Panels[0].Cell) return;
+        if(lesson==2 && dir!=Vector2Int.right) return;
         if(lesson<2 && (next.y!=8 || next.x<2 || next.x>5 || lesson==1 && !sprint && dir.x>0)) return;
         if(lesson<8 && next.x>=16 || lesson==8 && next.x==16 && PulseLive || lesson<11 && next==sector.Exit) return;
         movingCart=null;
