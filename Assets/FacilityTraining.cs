@@ -5,8 +5,8 @@ public sealed partial class FacilityGame
 {
     bool training, graduation;
     int lesson;
-    float storyTime;
-    Text taskLabel, storyLabel;
+
+    Text taskLabel;
     RectTransform guide;
     SpriteRenderer practiceGrid;
     static readonly string[] Lessons={
@@ -173,26 +173,5 @@ public sealed partial class FacilityGame
             PlaySound("clear");
             Show(Mode.Shop);
         }
-    }
-
-    void StartStory()
-    {
-        graduation=false;
-        storyTime=0;
-        Show(Mode.Story);
-        PlaySound("breaker");
-    }
-
-    void StoryFrame()
-    {
-        float previous=storyTime;
-        storyTime+=Time.unscaledDeltaTime;
-        if(previous<2 && storyTime>=2) PlaySound("alarm");
-        storyLabel.text=storyTime<2 ? "C-07   /   Calibration complete" :
-            storyTime<5 ? "Blackout detected. All eight sectors are offline." :
-            "Restore the circuits. Find your way out.";
-        storyLabel.color=storyTime<2 ? Mint : storyTime<5 ? Amber : White;
-        storyLabel.canvasRenderer.SetAlpha(Mathf.Clamp01((storyTime<2 ? storyTime : storyTime<5 ? storyTime-2 : storyTime-5)*3));
-        if(storyTime>=8 || Input.GetKeyDown(KeyCode.Space)) LoadSector(unlocked==8 ? 0 : unlocked,false);
     }
 }
