@@ -240,7 +240,18 @@ public sealed partial class FacilityGame
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"shop.png"));
         yield return new WaitForSecondsRealtime(.45f);
         LeaveShop();
-        yield return new WaitForSecondsRealtime(.5f);
+        var introBoard=board;
+        yield return new WaitForSecondsRealtime(1.4f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"intro-plant.png"));
+        yield return new WaitForSecondsRealtime(5.9f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"intro-robot.png"));
+        yield return new WaitForSecondsRealtime(4.1f);
+        Require(mode==Mode.Play && sector.Index==0 && board==introBoard && player==sector.Entry &&
+            cameraView.orthographicSize==playSize,"Intro handoff failed");
+        StartStory();
+        FinishStory();
+        Require(mode==Mode.Play && cameraView.transform.position==playCamera,"Intro skip failed");
+        Debug.Log("INTRO HANDOFF VERIFIED");
         OpenProfile();
         Require(mode==Mode.Menu && menuRows.Count==6,"Returning menu missing");
         HighlightMenu(-1);

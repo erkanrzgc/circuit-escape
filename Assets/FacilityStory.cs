@@ -11,10 +11,12 @@ public sealed partial class FacilityGame
     RectTransform topMatte,bottomMatte;
     SpriteRenderer beacon;
 
-    void StartStory()
+    void StartStory() => StartStory(false);
+
+    void StartStory(bool replayIntro)
     {
         graduation=false;
-        if(unlocked>0 && unlocked<FacilitySector.Count)
+        if(!replayIntro && unlocked>0 && unlocked<FacilitySector.Count)
         {
             LoadSector(unlocked,false);
             return;
@@ -75,6 +77,10 @@ public sealed partial class FacilityGame
         Vector3 close=At(player)+new Vector3(.78f,.18f,-10);
         cameraView.transform.position=Vector3.Lerp(Vector3.Lerp(plant,close,travel),playCamera,reveal);
         cameraView.orthographicSize=Mathf.Lerp(2.1f+1.4f*Mathf.Sin(travel*Mathf.PI),playSize,reveal);
+        float edge=Mathf.Min(cameraView.orthographicSize*cameraView.aspect-.5f,(sector.Width-1)*.5f);
+        var pos=cameraView.transform.position;
+        pos.x=Mathf.Clamp(pos.x,edge,sector.Width-1-edge);
+        cameraView.transform.position=pos;
         bool outage=t>=2.6f;
         float pulse=.5f+.5f*Mathf.Sin(t*5);
         beacon.color=outage ? new Color(1,.16f,.04f,.28f+.26f*pulse) : new Color(.18f,1,.82f,.42f);
@@ -82,7 +88,7 @@ public sealed partial class FacilityGame
         if(!outage)
             foreach(var path in stripes) path.startColor=path.endColor=Mint;
         else if(t<3.1f) RefreshPower(false);
-        robot.Pose(facing,Mathf.Clamp01((t-6.2f)*1.25f),false,t>=6.2f && t<7);
+        robot.Pose(facing,t>=6.2f && t<7 ? (t-6.2f)*1.25f : -1,false,t>=6.2f && t<7);
         robot.Renderer.color=Color.Lerp(new Color(.2f,.25f,.27f),wallet.Has(5) ? Amber : Color.white,Ease(6.2f,6.9f));
         float darkness=outage ? Mathf.Lerp(.96f,.49f+.1f*pulse,Ease(2.65f,3.6f))*(1-Ease(5.7f,8.5f)) : 1-Ease(0,.7f);
         blackout.color=new Color(.006f,.022f,.04f,darkness);

@@ -80,7 +80,7 @@ public sealed partial class FacilityGame
                 return;
             }
             MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-11,
-                ()=>LoadSector(unlocked==8 ? 0 : unlocked,false),true);
+                StartStory,true);
             MenuItem("Chapters",-62,OpenDirectory);
             MenuItem("Training",-110,StartTraining);
             MenuItem("Upgrades",-158,()=>{ earned=0; Show(Mode.Shop); });
@@ -90,9 +90,7 @@ public sealed partial class FacilityGame
         }
         if(mode==Mode.Story)
         {
-            Stretch(ColorBox(ui,"Blackout",0,0,0,0,new Color32(3,10,18,225)).rectTransform);
-            storyLabel=TextAt(ui,"",0,0,1100,130,34,Mint);
-            TextAt(ui,"Space to skip",0,-261,300,40,17,Dim);
+            DrawStory();
             return;
         }
         if(mode==Mode.Hub && walkingHub)
@@ -144,7 +142,7 @@ public sealed partial class FacilityGame
                     int index=i;
                     string state=i<unlocked ? "OPEN" : i==unlocked ? "NEXT" : "SEALED";
                     ButtonAt(card,$"{i+1:00}   {FacilitySector.Names[i]}   ·   {state}",i%2==0 ? -192 : 192,75-i/2*54,
-                        360,()=>LoadSector(index,false),i==selected,i<=unlocked);
+                        360,()=>{ if(index==0) StartStory(true); else LoadSector(index,false); },i==selected,i<=unlocked);
                 }
                 ButtonAt(card,"Explore hub",-165,-173,300,()=>EnterHub());
                 ButtonAt(card,"Main menu",165,-173,300,()=>Show(Mode.Menu));
