@@ -72,7 +72,14 @@ public sealed partial class FacilityGame
         loot[i].enabled=false;
         PlaySound("activate");
         Message(StationCircuit.Parts[i]+" collected");
-        if(scan) DrawSchematic();
+        if(scan) DrawUi();
+    }
+
+    bool SwitchesChanged()
+    {
+        for(int i=0;i<savedGates.Length;i++)
+            if(savedGates[i]!=power.Active(sector.Panels[i].Gate)) return true;
+        return false;
     }
 
     void SavePad()
@@ -138,7 +145,7 @@ public sealed partial class FacilityGame
         if(player==station.Pad && station.Ready)
         {
             battery=Mathf.Min(100,battery+dt*20);
-            if(!charged) SavePad();
+            if(!charged || before<100 && battery==100 && (savedCarts==null || !savedCarts.SetEquals(carts) || SwitchesChanged())) SavePad();
         }
         else battery-=dt*(100f/180);
         if(before>10 && battery<=10) PlaySound("alarm");

@@ -88,6 +88,18 @@ public sealed partial class FacilityGame
             status=FloatingLabel(-479,308,262,17,Mint);
             objective=FloatingLabel(0,-305,780,17,White);
             DrawEnergy();
+            if(station!=null && scan)
+            {
+                int slot=0;
+                for(int i=0;i<3;i++)
+                {
+                    if((station.Required&(1<<i))==0) continue;
+                    float x=-578+slot++*86;
+                    var icon=ColorBox(ui,"Inventory",x,250,44,44,station.Needed(i) ? Dim : White);
+                    icon.sprite=FacilityArt.Get(StationCircuit.Parts[i]);
+                    TextAt(ui,StationCircuit.Parts[i],x,217,84,23,15,station.Needed(i) ? Dim : Mint);
+                }
+            }
             UpdateHud();
             if(scan) DrawSchematic();
             return;
@@ -106,7 +118,7 @@ public sealed partial class FacilityGame
                     int index=i;
                     string state=i<unlocked ? "OPEN" : i==unlocked ? "NEXT" : "SEALED";
                     ButtonAt(card,$"{i+1:00}   {FacilitySector.Names[i]}   ·   {state}",i%2==0 ? -192 : 192,75-i/2*54,
-                        360,()=>LoadSector(index),i==selected,i<=unlocked);
+                        360,()=>LoadSector(index,false),i==selected,i<=unlocked);
                 }
                 ButtonAt(card,"Explore hub",-165,-173,300,()=>EnterHub());
                 ButtonAt(card,"Main menu",165,-173,300,()=>Show(Mode.Menu));
@@ -197,7 +209,7 @@ public sealed partial class FacilityGame
 
     void UpdateHud()
     {
-        if(status==null) return;
+        if(mode!=Mode.Play || status==null || objective==null) return;
         bool near=FindPanel();
         objective.text=ServicePrompt(near);
         objective.transform.parent.gameObject.SetActive(!scan && objective.text.Length>0);

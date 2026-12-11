@@ -68,6 +68,11 @@ public sealed partial class FacilityGame
         for(int i=0;i<9 && mode==Mode.Repair;i++)
             for(int n=0;n<3 && station.Traces[i]!=target[i] && mode==Mode.Repair;n++) TurnTrace(i);
         Require(mode==Mode.Play && station.Startup==10,"Circuit did not connect");
+        float budget=remaining;
+        Show(Mode.Pause);
+        RunClock(12);
+        Require(remaining==budget && station.Startup==10 && battery==100,"Pause leaked game time");
+        Show(Mode.Play);
         RunClock(9);
         Require(!station.Ready && !charged,"Premature station activation");
         RunClock(1);
@@ -139,6 +144,7 @@ public sealed partial class FacilityGame
         Require(power.Exit,"Repair failed to power airlock");
         if(index==7) Require(alarm>0,"Evacuation timer failed");
         Require(WalkTo(sector.Exit),"No route to powered airlock");
+        UpdateHud();
         Require(mode==(index==7 ? Mode.Won : Mode.Hub),"Exit did not complete sector");
     }
 

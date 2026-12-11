@@ -20,11 +20,23 @@ public sealed partial class FacilityGame
                 return !station.Complete ? "Follow the gold markers on Tab. Walk over each part." :
                     station.Startup<0 ? "Use E at the striped panel. Join IN to OUT." :
                     "Stand on the lightning pad to save your progress.";
-            return TrainingHint();
+            if(ExitReady && !power.Hazard) return "Follow the powered line to the exit on the right.";
+            if(DockCount()<sector.Sockets.Length) return "Push each amber cart three tiles right onto its socket.";
+            foreach(var panel in sector.Panels)
+            {
+                if(panel.Gate=="source") continue;
+                bool desired=panel.Gate!="hazard" && panel.Gate!="damaged";
+                if(power.Active(panel.Gate)==desired) continue;
+                if(panel.Service && power.SourceEnabled) return "Switch off the main isolator beside the entrance first.";
+                return (desired ? "Activate " : "Switch off ")+panel.Name+"   /   [E] at the panel";
+            }
+            return !power.SourceEnabled ? "Restore the main isolator near the entrance." : TrainingHint();
         }
         if(near) return "[E]   "+activePanel.Name;
         if(station==null) return TrainingHint();
         if(OnTrap(player)) return "Move off the pulse grid!";
+        if(sector.Index>=3 && Mathf.Abs(player.x-sector.Width+9)<=2 && Mathf.Abs(player.y-sector.Height/2)<=1)
+            return PulseLive ? "Live grid   /   Wait" : pulseTime>=2.4f ? "Grid arming   /   Wait" : "Grid safe   /   Cross now";
         if(!station.Complete) return "Find   "+MissingParts()+"     [Tab] Map";
         if(station.Startup<0) return NearStation ? "[E]   Repair charger" : "Repair the striped panel     [Tab] Map";
         if(!station.Ready) return "Charger starting   "+Mathf.CeilToInt(station.Startup)+"s";
@@ -39,7 +51,7 @@ public sealed partial class FacilityGame
     void RepairInput()
     {
         if(Input.GetKeyDown(KeyCode.Escape)) { Show(Mode.Play); return; }
-        if(Input.GetKeyDown(KeyCode.H) && hints>0)
+        if(Input.GetKeyDown(KeyCode.H) && hints>0 && hintTime<=0)
         {
             hints--; hintTime=7; DrawUi(); return;
         }

@@ -72,9 +72,9 @@ public sealed partial class FacilityGame : MonoBehaviour
             return;
         }
         if(mode!=Mode.Play) return;
-        if(Input.GetKeyDown(KeyCode.H) && hints>0)
+        if(Input.GetKeyDown(KeyCode.H) && hints>0 && hintTime<=0)
         {
-            hintTime=7; hints--;
+            flashTime=0; hintTime=7; hints--;
             if(scan) { scan=false; DrawUi(); RefreshPower(); }
         }
         if(Input.GetKeyDown(KeyCode.Tab)) { scan=!scan; DrawUi(); RefreshPower(); }
@@ -231,7 +231,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         if(sector.Index==FacilitySector.Count-1 && ExitReady && alarm<0)
         {
             alarm=35;
-            remaining=Mathf.Min(remaining,alarm);
+            alarm=remaining=Mathf.Min(remaining,alarm);
             notice="Evacuation window open. Reach the airlock.";
             PlaySound("alarm");
         }
