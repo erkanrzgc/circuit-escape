@@ -129,6 +129,7 @@ public sealed partial class FacilityGame
         robot.transform.position=At(player)+Vector3.down*.27f;
         robot.Pose(facing,-1,false);
         cameraView.transform.position=At(player)+Vector3.back*10;
+        SpawnService();
         CreateLighting();
         RefreshPower();
     }
@@ -157,7 +158,7 @@ public sealed partial class FacilityGame
     void RefreshPower(bool updateSchematic=true)
     {
         if(door==null) return;
-        door.sprite=FacilityArt.Get(power.Exit ? "door-on" : "door",sector.Theme);
+        door.sprite=FacilityArt.Get(ExitReady ? "door-on" : "door",sector.Theme);
         machine.sprite=FacilityArt.Get(power.Machine ? "machine-on" : "machine",sector.Theme);
         for(int i=0;i<sockets.Length;i++)
             sockets[i].sprite=FacilityArt.Get(carts.Contains(sector.Sockets[i]) ? "socket-on" : "socket",sector.Theme);
@@ -243,4 +244,3 @@ public sealed partial class FacilityGame
         if(ambienceTransition==1 && previousHum.isPlaying) previousHum.Stop();
     }
 }
-

@@ -63,7 +63,7 @@ public sealed partial class FacilityGame
     {
         if (walkingHub || socketLight == null || power == null) return;
         socketLight.color = DockCount() > 0 ? new Color(.25f, 1, .76f, .30f) : new Color(1, .58f, .19f, .25f);
-        exitLight.color = power.Exit ? new Color(.22f, 1, .71f, .35f) : new Color(1, .39f, .18f, .17f);
+        exitLight.color = ExitReady ? new Color(.22f, 1, .71f, .35f) : new Color(1, .39f, .18f, .17f);
         var target = sector.Entry;
         if(sector.Index==0)
         {

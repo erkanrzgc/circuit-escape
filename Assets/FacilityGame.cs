@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed partial class FacilityGame : MonoBehaviour
 {
-    enum Mode { Menu, Hub, Play, Pause, Diagnostics, Settings, Failed, Won }
+    enum Mode { Menu, Hub, Play, Pause, Repair, Diagnostics, Settings, Failed, Won }
     const string ProgressKey = "Facility.Stage.v1";
     const float StepTime=.155f, PushTime=.22f;
     Mode mode, settingsReturn;
@@ -34,6 +34,12 @@ public sealed partial class FacilityGame : MonoBehaviour
     void Update()
     {
         UpdateView();
+        RunClock(Time.unscaledDeltaTime);
+        if(mode==Mode.Repair)
+        {
+            RepairInput();
+            return;
+        }
         if(Input.GetKeyDown(KeyCode.Escape))
         {
             if(mode==Mode.Play) Show(Mode.Pause);
@@ -49,7 +55,7 @@ public sealed partial class FacilityGame : MonoBehaviour
             return;
         }
         if((mode==Mode.Play || mode==Mode.Failed) && Input.GetKeyDown(KeyCode.R))
-        { LoadSector(sector.Index); return; }
+        { if(mode==Mode.Failed) Recover(); else LoadSector(sector.Index,false); return; }
         if(mode==Mode.Hub && walkingHub)
         {
             if(motion>0) return;
@@ -66,15 +72,19 @@ public sealed partial class FacilityGame : MonoBehaviour
             return;
         }
         if(mode!=Mode.Play) return;
-        if(alarm>=0)
+        if(Input.GetKeyDown(KeyCode.H) && hints>0)
         {
-            int before=Mathf.CeilToInt(alarm);
-            alarm=Mathf.Max(0,alarm-Time.unscaledDeltaTime);
-            if(Mathf.CeilToInt(alarm)<before && alarm<=5) PlaySound("countdown");
-            if(alarm==0) { Fail("Evacuation window expired"); return; }
+            hintTime=7; hints--;
+            if(scan) { scan=false; DrawUi(); RefreshPower(); }
         }
         if(Input.GetKeyDown(KeyCode.Tab)) { scan=!scan; DrawUi(); RefreshPower(); }
         if(motion>0) { UpdateHud(); return; }
+        if(Input.GetKeyDown(KeyCode.E) && NearStation && station.Startup<0)
+        {
+            if(station.Complete) { scan=false; RefreshPower(false); Show(Mode.Repair); }
+            else Message("Missing: "+MissingParts());
+            return;
+        }
         if(Input.GetKeyDown(KeyCode.E) && FindPanel())
         {
             continuity=false;
@@ -103,7 +113,7 @@ public sealed partial class FacilityGame : MonoBehaviour
 
     void OperatePanel()
     {
-        bool door=power.Exit;
+        bool door=ExitReady;
         bool floor=power.Hazard;
         if(power.Operate(activePanel))
         {
@@ -111,7 +121,7 @@ public sealed partial class FacilityGame : MonoBehaviour
             workPose=.35f;
             PlaySound(activePanel.Gate=="control" ? "relay" :
                 activePanel.Gate=="source" || activePanel.Gate=="hazard" || activePanel.Gate=="damaged" ? "breaker" : "activate");
-            if(door!=power.Exit) PlaySound("door");
+            if(door!=ExitReady) PlaySound("door");
             if(floor && !power.Hazard) PlaySound("clear");
         }
         else notice="Open the main isolator before servicing this link.";
@@ -131,7 +141,8 @@ public sealed partial class FacilityGame : MonoBehaviour
         foreach(var p in sector.Carts) carts.Add(p);
         power=new FacilityPower(sector);
         power.Update(carts);
-        if(restoreProgress && index<unlocked && index<FacilitySector.Count-1) power.RestoreCompleted(carts);
+        if(restoreProgress && index==0 && index<unlocked) power.RestoreCompleted(carts);
+        StartRun();
         scan=false; motion=0; workPose=0; alarm=-1; movingCart=null;
         notice="";
         CreateBoard();
@@ -142,8 +153,8 @@ public sealed partial class FacilityGame : MonoBehaviour
     {
         facing=direction;
         Vector2Int next=player+direction;
-        if(!sector.Walkable(next) || next==sector.Exit && !power.Exit) return false;
-        if(next==sector.Machine) return false;
+        if(!sector.Walkable(next) || next==sector.Exit && !ExitReady) return false;
+        if(next==sector.Machine || station!=null && next==station.Console) return false;
         foreach(var panel in sector.Panels) if(next==panel.Cell) return false;
         movingCart=null;
         if(carts.Contains(next))
@@ -153,12 +164,14 @@ public sealed partial class FacilityGame : MonoBehaviour
             foreach(var panel in sector.Panels) if(beyond==panel.Cell) return false;
             foreach(var cell in sector.Hazards) if(beyond==cell) return false;
             if(sector.Tiles[beyond.x,beyond.y]=='#') return false;
+            if(station!=null && (beyond==station.Console || beyond==station.Pad ||
+                System.Array.IndexOf(station.Locations,beyond)>=0 || OnTrap(beyond))) return;
             movingCart=cartViews[next];
             cartViews.Remove(next); cartViews[beyond]=movingCart;
             carts.Remove(next); carts.Add(beyond);
             cartFrom=At(next); cartTo=At(beyond);
         }
-        bool door=power.Exit;
+        bool door=ExitReady;
         int docks=DockCount();
         if(movingCart!=null)
         {
@@ -171,14 +184,21 @@ public sealed partial class FacilityGame : MonoBehaviour
             }
         }
         BeginStep(next,movingCart!=null);
+        if(station!=null)
+        {
+            if(movingCart!=null) battery-=1.5f;
+            if(battery<=0) { Fail("Battery depleted"); return true; }
+            if(PulseLive && OnTrap(player)) { Fail("Pulse grid overload"); return true; }
+            Pickup();
+        }
         power.Update(carts);
-        if(door!=power.Exit) PlaySound("door");
+        if(door!=ExitReady) PlaySound("door");
         else if(movingCart!=null && docks!=DockCount()) PlaySound("activate");
         CheckAlarm();
         RefreshPower(movingCart!=null);
         foreach(var hazard in sector.Hazards)
             if(player==hazard && power.Hazard) { Fail("Live test floor"); return true; }
-        if(player==sector.Exit && power.Exit)
+        if(player==sector.Exit && ExitReady)
         {
             unlocked=Mathf.Max(unlocked,sector.Index+1);
             PlayerPrefs.SetInt(ProgressKey,unlocked); PlayerPrefs.Save();
@@ -208,9 +228,10 @@ public sealed partial class FacilityGame : MonoBehaviour
 
     void CheckAlarm()
     {
-        if(sector.Index==FacilitySector.Count-1 && power.Exit && alarm<0)
+        if(sector.Index==FacilitySector.Count-1 && ExitReady && alarm<0)
         {
             alarm=35;
+            remaining=Mathf.Min(remaining,alarm);
             notice="Evacuation window open. Reach the airlock.";
             PlaySound("alarm");
         }

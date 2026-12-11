@@ -133,6 +133,17 @@ public sealed class FacilityPower
         return "0 V AT LOAD FEED  /  TRACE UPSTREAM";
     }
 
+    public void RestoreSwitches(bool[] saved,HashSet<Vector2Int> carts)
+    {
+        for(int i=0;i<sector.Panels.Length;i++)
+        {
+            string key=sector.Panels[i].Gate;
+            if(key=="source") network.SourceEnabled=saved[i];
+            else network.SetGate(key,saved[i]);
+        }
+        Update(carts);
+    }
+
     public void RestoreCompleted(HashSet<Vector2Int> carts)
     {
         carts.Clear();
