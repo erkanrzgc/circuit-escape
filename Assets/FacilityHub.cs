@@ -16,6 +16,7 @@ public sealed partial class FacilityGame
 
     void EnterHub(int fromSector=-1)
     {
+        if(!wallet.certified) { StartTraining(); return; }
         walkingHub=true;
         cartViews.Clear();
         if(board!=null) { board.gameObject.SetActive(false); Destroy(board.gameObject); }
@@ -65,4 +66,3 @@ public sealed partial class FacilityGame
             $"{gate+1:00}  {FacilitySector.Names[gate]}   /   {(gate<=unlocked ? "E  ENTER" : "SEALED")}";
     }
 }
-

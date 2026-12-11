@@ -21,7 +21,7 @@ public sealed partial class FacilityGame
         "Cross the grid when it goes dark. Red means stop",
         "Press Tab to open the circuit map",
         "Press H for a hint",
-        "Calibration complete. Walk into the exit"
+        "Hint: follow the marker to the open exit"
     };
 
     Vector2Int Goal()
@@ -75,6 +75,8 @@ public sealed partial class FacilityGame
             PlaySound("breaker");
         }
         if(lesson==8) pulseTime=3.6f;
+
+        if(lesson==11) Message("Follow the arrow to the exit");
         if(lesson==11) { scan=false; RefreshPower(false); }
         DrawUi();
     }

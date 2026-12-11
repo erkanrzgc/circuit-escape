@@ -69,25 +69,45 @@ public sealed partial class FacilityGame
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
             TextAt(ui,"CIRCUIT",-265,192,500,160,98,White,TextAnchor.MiddleLeft);
             TextAt(ui,"ESCAPE",-265,104,500,160,98,Mint,TextAnchor.MiddleLeft);
-            MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-25,
+            if(!wallet.certified)
+            {
+                MenuItem("Start training",-25,StartTraining,true);
+                MenuItem("Audio",-83,()=>Settings(Mode.Menu));
+                MenuItem("Quit",-135,Application.Quit);
+                return;
+            }
+            MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-11,
                 ()=>LoadSector(unlocked==8 ? 0 : unlocked,false),true);
-            MenuItem("Sectors",-83,OpenDirectory);
-            MenuItem("Audio",-135,()=>Settings(Mode.Menu));
-            MenuItem("Quit",-187,Application.Quit);
+            MenuItem("Sectors",-62,OpenDirectory);
+            MenuItem("Training",-110,StartTraining);
+            MenuItem("Upgrades",-158,()=>{ earned=0; Show(Mode.Shop); });
+            MenuItem("Audio",-206,()=>Settings(Mode.Menu));
+            MenuItem("Quit",-254,Application.Quit);
+            return;
+        }
+        if(mode==Mode.Story)
+        {
+            Stretch(ColorBox(ui,"Blackout",0,0,0,0,new Color32(3,10,18,225)).rectTransform);
+            storyLabel=TextAt(ui,"",0,0,1100,130,34,Mint);
+            TextAt(ui,"Space to skip",0,-261,300,40,17,Dim);
             return;
         }
         if(mode==Mode.Hub && walkingHub)
         {
             ButtonAt(ui,"Sectors",-543,303,136,OpenDirectory);
+            ButtonAt(ui,$"Upgrades   {wallet.credits} CR",493,303,228,()=>Show(Mode.Shop));
+            if(earned>0) FloatingLabel(0,303,294,19,Amber).text=$"+{earned} energy credits";
             status=FloatingLabel(0,-287,520,19,Mint);
             UpdateHubLabel();
             return;
         }
         if(mode==Mode.Play)
         {
+            if(training) { TrainingHud(); return; }
             status=FloatingLabel(-479,308,262,17,Mint);
             objective=FloatingLabel(0,-305,780,17,White);
             DrawEnergy();
+            if(scan) FloatingLabel(464,250,255,17,Amber).text=$"{wallet.credits} energy credits";
             if(station!=null && scan)
             {
                 int slot=0;
@@ -110,6 +130,9 @@ public sealed partial class FacilityGame
         ColorBox(card,"Signal edge",0,250,54,4,Mint);
         switch(mode)
         {
+            case Mode.Shop:
+                DrawShop(card);
+                break;
             case Mode.Hub:
                 TextAt(card,"Sectors",0,177,770,64,45,White);
                 TextAt(card,$"{unlocked} / 8 complete",0,130,740,30,20,Dim);
@@ -153,17 +176,21 @@ public sealed partial class FacilityGame
                 {
                     TextAt(card,"WASD   Move       E   Inspect       Tab   Map       R   Restart",0,52,760,28,16,Dim);
                     ButtonAt(card,"Resume",0,17,340,()=>Show(Mode.Play),true);
-                    ButtonAt(card,"Restart sector",0,-38,340,()=>LoadSector(sector.Index,false));
+                    ButtonAt(card,training ? "Restart training" : "Restart sector",0,-38,340,()=>{
+                        if(training) StartTraining(); else LoadSector(sector.Index,false);
+                    });
                     ButtonAt(card,"Audio settings",0,-93,340,()=>Settings(Mode.Pause));
                 }
                 else if(!won) ButtonAt(card,expired || station==null ? "Restart sector" : savedCarts==null ? "Retry from entry" : "Restore checkpoint",0,0,340,Recover,true);
-                ButtonAt(card,"Hub",0,-157,340,()=>EnterHub(sector.Index));
+                if(training) ButtonAt(card,"Main menu",0,-157,340,()=>{training=false; Show(Mode.Menu);});
+                else ButtonAt(card,"Hub",0,-157,340,()=>EnterHub(sector.Index));
                 break;
         }
     }
 
     void OpenDirectory()
     {
+        if(!wallet.certified) { StartTraining(); return; }
         selected=Mathf.Min(unlocked,FacilitySector.Count-1);
         walkingHub=false;
         Show(Mode.Hub);
