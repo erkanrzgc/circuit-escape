@@ -19,6 +19,7 @@ public static class CircuitEscapeBuild
             BuildTarget.StandaloneWindows64, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded)
             throw new InvalidOperationException("Build result: " + report.summary.result);
+        File.WriteAllText(Path.Combine(output,"Sunum.cmd"),
+            "@echo off\r\nstart \"\" /D \"%~dp0\" \"%~dp0Circuit Escape.exe\" -class-demo\r\n");
     }
 }
-

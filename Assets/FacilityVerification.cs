@@ -204,6 +204,11 @@ public sealed partial class FacilityGame
         Directory.CreateDirectory(path);
         Application.runInBackground=true;
         yield return new WaitForSecondsRealtime(.4f);
+        Require(training && mode==Mode.Play && lesson==0,"First launch skipped training");
+        training=false;
+        Show(Mode.Menu);
+        Require(menuRows.Count==3,"Uncertified campaign accessible");
+        yield return new WaitForSecondsRealtime(.3f);
         foreach(string title in new[]{"CIRCUIT","ESCAPE"})
         {
             var label=Array.Find(ui.GetComponentsInChildren<UnityEngine.UI.Text>(),t=>t.text==title);
@@ -222,6 +227,19 @@ public sealed partial class FacilityGame
         yield return new WaitForSecondsRealtime(.45f);
         LeaveShop();
         yield return new WaitForSecondsRealtime(.5f);
+        OpenProfile();
+        Require(mode==Mode.Menu && menuRows.Count==6,"Returning menu missing");
+        HighlightMenu(-1);
+        Require(menuIndex==5,"Menu wrap failed");
+        HighlightMenu(menuIndex+3);
+        Require(menuRows[menuIndex].name=="Training","Keyboard training selection failed");
+        yield return new WaitForSecondsRealtime(.3f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"return-menu.png"));
+        yield return new WaitForSecondsRealtime(.4f);
+        menuRows[menuIndex].onClick.Invoke();
+        Require(training && lesson==0 && wallet.Has(0),"Replay lost progress");
+        training=false;
+        Debug.Log("PROFILE AND MENU VERIFIED");
         OpenDirectory();
         yield return new WaitForSecondsRealtime(.35f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-directory.png"));
