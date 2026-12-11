@@ -11,6 +11,32 @@ public sealed partial class FacilityGame
     string flash;
     Text energyLabel;
     Image energyFill;
+    readonly SpriteRenderer[] chargeRays=new SpriteRenderer[10];
+    float chargePhase;
+    bool Charging => station!=null && player==station.Pad && battery<100 &&
+        (training ? lesson==4 : station.Ready);
+
+    void AnimateCharge(float dt)
+    {
+        if(station==null || mode!=Mode.Play) return;
+        bool active=Charging;
+        if(active) chargePhase+=dt;
+        for(int i=0;i<chargeRays.Length;i++)
+        {
+            var ray=chargeRays[i];
+            ray.enabled=active;
+            if(!active) continue;
+            float t=Mathf.Repeat(chargePhase*1.32f+i*.319f,1);
+            float side=i%2==0 ? 1 : -1;
+            Vector3 origin=At(station.Pad)+new Vector3(side*(.37f+.09f*(i%3)),-.3f,0);
+            Vector3 end=robot.transform.position+Vector3.up*.48f;
+            ray.transform.position=Vector3.Lerp(origin,end,t)+new Vector3(side*.18f,.32f,0)*Mathf.Sin(t*Mathf.PI);
+            ray.transform.localScale=new Vector3(.035f,.06f+.10f*Mathf.Sin(t*Mathf.PI),1);
+            ray.transform.rotation=Quaternion.Euler(0,0,side*(t*96-12));
+            ray.color=new Color(.35f,1,.93f,Mathf.Sin(t*Mathf.PI));
+        }
+        if(active) padHalo.color=new Color(.12f,1,.83f,.46f+.16f*Mathf.Sin(chargePhase*9));
+    }
     SpriteRenderer padView, consoleView, padHalo;
     readonly SpriteRenderer[] loot=new SpriteRenderer[3];
     readonly List<SpriteRenderer> gridTrap=new List<SpriteRenderer>();
@@ -41,6 +67,15 @@ public sealed partial class FacilityGame
         if(station==null) return;
         padView=Tile(station.Ready ? "charger-on" : "charger",station.Pad,1);
         padHalo=LightAt(station.Pad,3,Mint);
+        for(int i=0;i<chargeRays.Length;i++)
+        {
+            var ray=new GameObject("Charge arc").AddComponent<SpriteRenderer>();
+            ray.transform.SetParent(board,false);
+            ray.sprite=line;
+            ray.sortingOrder=station.Pad.y*3+6;
+            ray.enabled=false;
+            chargeRays[i]=ray;
+        }
         consoleView=Tile(station.Ready ? "repair-on" : "repair",station.Console,2);
         for(int i=0;i<3;i++)
             if(station.Needed(i)) loot[i]=Tile(StationCircuit.Parts[i],station.Locations[i],2);
@@ -153,6 +188,7 @@ public sealed partial class FacilityGame
         if(before>10 && battery<=10) PlaySound("alarm");
         if(battery<=0) { Fail("Battery depleted"); return; }
         UpdateServiceArt();
+        AnimateCharge(dt);
         UpdateEnergy();
     }
 
@@ -161,10 +197,11 @@ public sealed partial class FacilityGame
         energyLabel=null;
         if(station==null) return;
         energyLabel=FloatingLabel(477,308,270,18,White);
-        var track=ColorBox(energyLabel.transform.parent,"Battery",0,-20,270,3,Ink);
-        energyFill=ColorBox(track.transform,"Energy",0,0,270,3,Mint);
+        var track=ColorBox(energyLabel.transform.parent,"Battery",0,-26,270,16,Ink);
+        energyFill=ColorBox(track.transform,"Energy",0,0,264,10,Mint);
+        for(int i=1;i<12;i++) ColorBox(track.transform,"Cell",i*22-132,0,3,12,Ink);
         energyFill.rectTransform.pivot=new Vector2(0,.5f);
-        energyFill.rectTransform.anchoredPosition=new Vector2(-135,0);
+        energyFill.rectTransform.anchoredPosition=new Vector2(-132,0);
         UpdateEnergy();
     }
 
@@ -173,8 +210,9 @@ public sealed partial class FacilityGame
         if(energyLabel==null) return;
         int s=Mathf.CeilToInt(remaining);
         energyLabel.text=training ? $"Battery   {Mathf.CeilToInt(battery)}%" : $"{s/60:00}:{s%60:00}      Battery   {Mathf.CeilToInt(battery)}%";
-        energyLabel.color=s<=30 ? new Color(1,.38f,.32f) : White;
-        energyFill.color=battery<=20 ? Amber : Mint;
+        if(Charging) energyLabel.text=(training ? "" : $"{s/60:00}:{s%60:00}     ")+$"Charging   {Mathf.CeilToInt(battery)}%";
+        energyLabel.color=!training && s<=30 ? new Color(1,.38f,.32f) : White;
+        energyFill.color=Charging ? Color.Lerp(Mint,White,.5f+.5f*Mathf.Sin(chargePhase*9)) : battery<=20 ? Amber : Mint;
         energyFill.rectTransform.localScale=new Vector3(battery*.01f,1,1);
     }
 }

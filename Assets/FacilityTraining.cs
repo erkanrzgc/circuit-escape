@@ -129,6 +129,7 @@ public sealed partial class FacilityGame
             motion=0; PlaySound("breaker");
         }
         padHalo.color=lesson==4 || station.Ready ? new Color(.1f,1,.8f,.4f) : new Color(1,.55f,.1f,.22f);
+        AnimateCharge(dt);
         Guide(); UpdateEnergy();
     }
 
