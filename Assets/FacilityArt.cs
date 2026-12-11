@@ -23,6 +23,8 @@ public static class FacilityArt
         switch (key)
         {
             case "floor1": DrawFloor(canvas, true); break;
+            case "bulkhead": DrawBulkhead(canvas,false); break;
+            case "lamp": DrawBulkhead(canvas,true); break;
             case "wall": DrawWall(canvas); break;
             case "hazard":
             case "hazard-on": DrawHazard(canvas, online); break;
@@ -87,6 +89,36 @@ public static class FacilityArt
         for (int x = 9; x < 120; x += 109)
         for (int y = 9; y < 120; y += 109)
             c.Rivet(x, y, 2.6f);
+    }
+
+    static void DrawBulkhead(Canvas c,bool lit)
+    {
+        c.Box(0,0,128,128,c.P.Dark);
+        c.Gradient(0,72,128,120,1,c.P.DimMetal,c.P.Dark);
+        c.Bevel(1,9,127,96,5,c.P.DimMetal);
+        c.Gradient(6,16,122,85,4,c.P.Metal,c.P.DimMetal,.52f);
+        c.Grit(8,18,120,82,63,7);
+        for(int i=0;i<2;i++)
+        {
+            int x=12+i*104;
+            c.Rivet(x,24,3);
+            c.Rivet(x,79,3);
+            c.Line(x,34,x,69,3,c.P.Dark);
+        }
+        c.Line(0,100,128,100,3,c.P.Metal);
+        c.Line(0,111,128,111,4,c.P.Dark);
+        if(lit)
+        {
+            c.Bevel(22,32,106,66,6,c.P.Dark);
+            c.Box(29,44,99,55,Cyan);
+            c.Box(29,46,99,50,Hex(0xcffffa));
+        }
+        else
+        {
+            c.Line(24,35,42,52,3,c.P.DimMetal);
+            c.Line(42,52,86,52,3,c.P.DimMetal);
+            c.Line(86,52,104,35,3,c.P.DimMetal);
+        }
     }
 
     static void DrawWall(Canvas c)
@@ -369,7 +401,7 @@ public static class FacilityArt
                     DimMetal = Hex(0x41424a); Metal = Hex(0x685d64); Rim = Hex(0xa7928a); Mark = Hex(0xc38d75);
                     break;
                 default:
-                    Dark = Hex(0x172631); Floor = Hex(0x253745); LightFloor = Hex(0x384b56);
+                    Dark = Hex(0x08151e); Floor = Hex(0x172d38); LightFloor = Hex(0x254250);
                     DimMetal = Hex(0x354755); Metal = Hex(0x537080); Rim = Hex(0x8da2af); Mark = Hex(0xb6946b);
                     break;
             }
@@ -553,3 +585,4 @@ public static class FacilityArt
     static float Clamp(float value) => Math.Max(0, Math.Min(1, value));
     static byte Byte(float value) => (byte)Math.Max(0, Math.Min(255, value + .5f));
 }
+

@@ -72,6 +72,21 @@ public sealed partial class FacilityGame
         sprite.transform.SetParent(board,false);
         sprite.transform.position=At(cell);
         sprite.sortingOrder=order;
+        if(key=="wall")
+        {
+            int pattern=(cell.x*7+cell.y*3)%11;
+            if(pattern==2)
+            {
+                key="lamp";
+                LightAt(cell+Vector2Int.up,3.8f,new Color(.14f,.88f,1,.18f));
+            }
+            else if(pattern%3!=0) key="bulkhead";
+        }
+        if(key.StartsWith("floor"))
+        {
+            float tone=.85f+.09f*Mathf.Sin(cell.x*.52f+cell.y*.36f);
+            sprite.color=new Color(tone,tone,tone);
+        }
         sprite.sprite=FacilityArt.Get(key,sector.Theme);
         return sprite;
     }
@@ -129,6 +144,13 @@ public sealed partial class FacilityGame
         var sprite=go.AddComponent<SpriteRenderer>();
         sprite.sprite=line;
         sprite.sortingOrder=-3;
+        var sleeve=new GameObject("Recess").AddComponent<SpriteRenderer>();
+        sleeve.transform.SetParent(board,false);
+        sleeve.transform.SetPositionAndRotation(go.transform.position,go.transform.rotation);
+        sleeve.transform.localScale=new Vector3(length+.06f,ret ? .103f : .14f,1);
+        sleeve.sprite=line;
+        sleeve.color=new Color32(5,12,18,230);
+        sleeve.sortingOrder=-4;
         stripes.Add(sprite); stripeReturns.Add(ret);
     }
 
@@ -151,7 +173,7 @@ public sealed partial class FacilityGame
             bool live=power.Energized(power.Wires[i/2]);
             stripes[i].color=live ? (scan ? Mint : new Color32(49,166,148,255)) :
                 power.ConnectedReturn(power.Wires[i/2]) ? new Color32(120,174,241,255) :
-                stripeReturns[i] ? new Color32(72,87,108,255) : new Color32(89,70,46,255);
+                stripeReturns[i] ? new Color32(82,108,135,255) : new Color32(151,100,48,255);
             var scale=stripes[i].transform.localScale;
             scale.y=scan ? (stripeReturns[i] ? .09f : .13f) : (stripeReturns[i] ? .045f : .077f);
             stripes[i].transform.localScale=scale;
@@ -221,3 +243,4 @@ public sealed partial class FacilityGame
         if(ambienceTransition==1 && previousHum.isPlaying) previousHum.Stop();
     }
 }
+
