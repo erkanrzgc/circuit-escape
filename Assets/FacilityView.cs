@@ -12,7 +12,7 @@ public sealed partial class FacilityGame
     readonly Dictionary<Vector2Int,SpriteRenderer> cartViews=new Dictionary<Vector2Int,SpriteRenderer>();
     readonly Dictionary<Vector2Int,SpriteRenderer> walls=new Dictionary<Vector2Int,SpriteRenderer>();
     readonly Dictionary<string,AudioClip> effects=new Dictionary<string,AudioClip>();
-    readonly List<SpriteRenderer> stripes=new List<SpriteRenderer>();
+    readonly List<LineRenderer> stripes=new List<LineRenderer>();
     readonly List<bool> stripeReturns=new List<bool>();
     Transform board,canvas,ui;
     Camera cameraView;
@@ -121,9 +121,7 @@ public sealed partial class FacilityGame
             var a=At(wire.From); var b=At(wire.To);
             float shift=wire.Return ? -.13f : .13f;
             a+=new Vector3(shift,shift); b+=new Vector3(shift,shift);
-            var elbow=new Vector3(b.x,a.y);
-            Segment(a,elbow,wire.Return);
-            Segment(elbow,b,wire.Return);
+            Cable(a,b,wire.Return);
         }
         robot=FacilityRobot.Create(board);
         robot.transform.position=At(player)+Vector3.down*.27f;
@@ -135,25 +133,67 @@ public sealed partial class FacilityGame
         RefreshPower();
     }
 
-    void Segment(Vector3 a,Vector3 b,bool ret)
+    void Cable(Vector3 start,Vector3 end,bool ret)
     {
-        float length=Vector3.Distance(a,b);
-        var go=new GameObject(ret ? "Return conductor" : "Feed conductor");
-        go.transform.SetParent(board,false);
-        go.transform.position=(a+b)*.5f;
-        go.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg);
-        go.transform.localScale=new Vector3(length,ret ? .045f : .077f,1);
-        var sprite=go.AddComponent<SpriteRenderer>();
-        sprite.sprite=line;
-        sprite.sortingOrder=-3;
-        var sleeve=new GameObject("Recess").AddComponent<SpriteRenderer>();
-        sleeve.transform.SetParent(board,false);
-        sleeve.transform.SetPositionAndRotation(go.transform.position,go.transform.rotation);
-        sleeve.transform.localScale=new Vector3(length+.06f,ret ? .103f : .14f,1);
-        sleeve.sprite=line;
-        sleeve.color=new Color32(5,12,18,230);
-        sleeve.sortingOrder=-4;
-        stripes.Add(sprite); stripeReturns.Add(ret);
+        var path=new List<Vector3>{start};
+        var bend=new Vector3(end.x,start.y);
+        Vector3 dx=(bend-start).normalized,dy=(end-bend).normalized;
+        float radius=Mathf.Min(.47f,Mathf.Abs(end.x-start.x)*.42f,Mathf.Abs(end.y-start.y)*.42f);
+        Vector3 before=bend-dx*radius, after=bend+dy*radius;
+        void Run(Vector3 a,Vector3 b)
+        {
+            float length=Vector3.Distance(a,b);
+            if(length<.01f) return;
+            int count=Mathf.CeilToInt(length*6);
+            Vector3 normal=Vector3.Cross(Vector3.forward,(b-a).normalized);
+            for(int k=1;k<=count;k++)
+            {
+                float t=(float)k/count;
+                float slack=.062f*Mathf.Sin(t*Mathf.PI)*Mathf.Sin(length*t*1.64f+(ret ? .7f : 0));
+                path.Add(Vector3.Lerp(a,b,t)+normal*slack);
+            }
+        }
+        Run(start,before);
+        if(radius>0)
+            for(int k=1;k<=10;k++)
+            {
+                float t=k*.1f;
+                path.Add((1-t)*(1-t)*before+2*t*(1-t)*bend+t*t*after);
+            }
+        Run(after,end);
+        if(path.Count==1) path.Add(end);
+        var points=path.ToArray();
+        LineRenderer Strand(string name,int order,float width,Color color)
+        {
+            var strand=new GameObject(name).AddComponent<LineRenderer>();
+            strand.transform.SetParent(board,false);
+            strand.sharedMaterial=machine.sharedMaterial;
+            strand.useWorldSpace=false;
+            strand.positionCount=points.Length;
+            strand.SetPositions(points);
+            strand.numCapVertices=4;
+            strand.numCornerVertices=3;
+            strand.widthMultiplier=width;
+            strand.startColor=strand.endColor=color;
+            strand.sortingOrder=order;
+            return strand;
+        }
+        Strand("Cable jacket",-4,.076f,new Color32(4,12,17,245));
+        stripes.Add(Strand(ret ? "Return" : "Supply",-3,.037f,White));
+        stripeReturns.Add(ret);
+        if(path.Count<9) return;
+        foreach(int index in new[]{3,path.Count-4})
+        {
+            Vector3 tangent=path[index+1]-path[index-1];
+            var clip=new GameObject("Crimp").AddComponent<SpriteRenderer>();
+            clip.transform.SetParent(board,false);
+            clip.sprite=line;
+            clip.sortingOrder=-2;
+            clip.transform.position=path[index];
+            clip.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(tangent.y,tangent.x)*Mathf.Rad2Deg);
+            clip.transform.localScale=new Vector3(.075f,.115f,1);
+            clip.color=ret ? new Color32(147,186,211,255) : new Color32(207,153,86,255);
+        }
     }
 
     void RefreshPower(bool updateSchematic=true)
@@ -172,13 +212,11 @@ public sealed partial class FacilityGame
         }
         for(int i=0;i<stripes.Count;i++)
         {
-            bool live=power.Energized(power.Wires[i/2]);
-            stripes[i].color=live ? (scan ? Mint : new Color32(49,166,148,255)) :
-                power.ConnectedReturn(power.Wires[i/2]) ? new Color32(120,174,241,255) :
+            bool live=power.Energized(power.Wires[i]);
+            stripes[i].startColor=stripes[i].endColor=live ? (scan ? Mint : new Color32(49,166,148,255)) :
+                power.ConnectedReturn(power.Wires[i]) ? new Color32(120,174,241,255) :
                 stripeReturns[i] ? new Color32(82,108,135,255) : new Color32(151,100,48,255);
-            var scale=stripes[i].transform.localScale;
-            scale.y=scan ? (stripeReturns[i] ? .09f : .13f) : (stripeReturns[i] ? .045f : .077f);
-            stripes[i].transform.localScale=scale;
+            stripes[i].widthMultiplier=scan ? .064f : .039f;
         }
         if(updateSchematic && scan && mode==Mode.Play && status!=null) DrawSchematic();
     }
