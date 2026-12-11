@@ -165,7 +165,7 @@ public sealed partial class FacilityGame
         if(remaining==0 || alarm==0)
         {
             expired=true;
-            Fail(alarm==0 ? "Evacuation window expired" : "Sector time expired");
+            Fail(alarm==0 ? "Evacuation window expired" : "Chapter time expired");
             return;
         }
         if(remaining<=30 && Mathf.CeilToInt(previous)!=Mathf.CeilToInt(remaining) &&

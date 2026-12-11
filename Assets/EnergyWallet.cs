@@ -10,7 +10,7 @@ public sealed class EnergyWallet
     public int credits, upgrades, clears, perfect, independent, repairs, tokens;
     public bool certified, shield;
     public static readonly string[] Names={"Fast charge","Battery capacity","Drive motor","Hint module","Surge shield","Amber chassis","Work light"};
-    public static readonly string[] Details={"+30% charge speed","+20% runtime","+10% movement speed","+1 hint per sector","Blocks one electric hit","Warm enamel finish","F toggles a wide beam"};
+    public static readonly string[] Details={"+30% charge speed","+20% runtime","+10% movement speed","+1 hint per chapter","Blocks one electric hit","Warm enamel finish","F toggles a wide beam"};
     public static readonly int[] Prices={100,150,200,50,75,100,150};
 
     public static EnergyWallet Load()

@@ -94,7 +94,7 @@ public sealed partial class FacilityGame
     void CreateBoard()
     {
         if(board!=null) { board.gameObject.SetActive(false); Destroy(board.gameObject); }
-        board=new GameObject("Sector "+(sector.Index+1)).transform;
+        board=new GameObject("Chapter "+(sector.Index+1)).transform;
         cartViews.Clear(); walls.Clear(); stripes.Clear(); stripeReturns.Clear();
         for(int y=0;y<sector.Height;y++)
         for(int x=0;x<sector.Width;x++)

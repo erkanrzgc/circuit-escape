@@ -63,6 +63,6 @@ public sealed partial class FacilityGame
         int gate=HubGate();
         status.transform.parent.gameObject.SetActive(gate>=0);
         status.text=gate<0 ? "" :
-            $"{gate+1:00}  {FacilitySector.Names[gate]}   /   {(gate<=unlocked ? "E  ENTER" : "SEALED")}";
+            $"Chapter {gate+1:00}  {FacilitySector.Names[gate]}   /   {(gate<=unlocked ? "E  ENTER" : "SEALED")}";
     }
 }

@@ -81,7 +81,7 @@ public sealed partial class FacilityGame
             }
             MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-11,
                 ()=>LoadSector(unlocked==8 ? 0 : unlocked,false),true);
-            MenuItem("Sectors",-62,OpenDirectory);
+            MenuItem("Chapters",-62,OpenDirectory);
             MenuItem("Training",-110,StartTraining);
             MenuItem("Upgrades",-158,()=>{ earned=0; Show(Mode.Shop); });
             MenuItem("Audio",-206,()=>Settings(Mode.Menu));
@@ -97,7 +97,7 @@ public sealed partial class FacilityGame
         }
         if(mode==Mode.Hub && walkingHub)
         {
-            ButtonAt(ui,"Sectors",-543,303,136,OpenDirectory);
+            ButtonAt(ui,"Chapters",-543,303,136,OpenDirectory);
             ButtonAt(ui,$"Upgrades   {wallet.credits} CR",493,303,228,()=>Show(Mode.Shop));
             if(earned>0) FloatingLabel(0,303,294,19,Amber).text=$"+{earned} energy credits";
             status=FloatingLabel(0,-287,520,19,Mint);
@@ -137,7 +137,7 @@ public sealed partial class FacilityGame
                 DrawShop(card);
                 break;
             case Mode.Hub:
-                TextAt(card,"Sectors",0,177,770,64,45,White);
+                TextAt(card,"Chapters",0,177,770,64,45,White);
                 TextAt(card,$"{unlocked} / 8 complete",0,130,740,30,20,Dim);
                 for(int i=0;i<FacilitySector.Count;i++)
                 {
@@ -173,18 +173,18 @@ public sealed partial class FacilityGame
             default:
                 bool pause=mode==Mode.Pause, won=mode==Mode.Won;
                 TextAt(card,pause ? "Paused" : won ? "FACILITY RESTORED" : "SIGNAL LOST",0,155,795,70,44,White);
-                TextAt(card,won ? "Eight sectors restored. Evacuation confirmed." : pause ? FacilitySector.Names[sector.Index] : notice,
+                TextAt(card,won ? "Power restored. Evacuation confirmed." : pause ? (training ? "Training Facility" : $"Chapter {sector.Index+1:00}   /   {FacilitySector.Names[sector.Index]}") : notice,
                     0,89,780,45,23,pause||won ? Mint : Amber);
                 if(pause)
                 {
                     TextAt(card,"WASD / Arrow keys   Move      Shift   Sprint      E   Inspect      Tab   Map      R   Restart",0,52,760,28,16,Dim);
                     ButtonAt(card,"Resume",0,17,340,()=>Show(Mode.Play),true);
-                    ButtonAt(card,training ? "Restart training" : "Restart sector",0,-38,340,()=>{
+                    ButtonAt(card,training ? "Restart training" : "Restart chapter",0,-38,340,()=>{
                         if(training) StartTraining(); else LoadSector(sector.Index,false);
                     });
                     ButtonAt(card,"Audio settings",0,-93,340,()=>Settings(Mode.Pause));
                 }
-                else if(!won) ButtonAt(card,expired || station==null ? "Restart sector" : savedCarts==null ? "Retry from entry" : "Restore checkpoint",0,0,340,Recover,true);
+                else if(!won) ButtonAt(card,expired || station==null ? "Restart chapter" : savedCarts==null ? "Retry from entry" : "Restore checkpoint",0,0,340,Recover,true);
                 if(training) ButtonAt(card,"Main menu",0,-157,340,()=>{training=false; Show(Mode.Menu);});
                 else ButtonAt(card,"Hub",0,-157,340,()=>EnterHub(sector.Index));
                 break;
@@ -306,9 +306,9 @@ public sealed partial class FacilityGame
     void DrawSchematic()
     {
         if(schemeView!=null) { schemeView.gameObject.SetActive(false); Destroy(schemeView.gameObject); }
-        var map=ColorBox(ui,"Sector schematic",436,4,365,300,new Color32(12,24,35,248)).transform;
+        var map=ColorBox(ui,"Circuit map",436,4,365,300,new Color32(12,24,35,248)).transform;
         schemeView=map;
-        TextAt(map,"SECTOR SCHEMATIC",0,124,340,35,21,White);
+        TextAt(map,"CIRCUIT MAP",0,124,340,35,21,White);
         float scale=Mathf.Min(306f/sector.Width,194f/sector.Height);
         Vector2 Point(Vector2Int cell) => new Vector2((cell.x-(sector.Width-1)*.5f)*scale,
             ((sector.Height-1)*.5f-cell.y)*scale-3);
