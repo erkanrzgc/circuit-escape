@@ -16,7 +16,7 @@ public sealed partial class FacilityGame
         "Walk around the battery to the switch, then press E",
         "Battery low! Stand on the lightning pad to recharge",
         "Charger offline. Walk over the spare cable",
-        "Press E beside the striped panel. Rotate tiles to link IN and OUT",
+        "Press E beside the striped panel. Match the cables by letter",
         "Wait for startup, then stand on the lightning pad",
         "Cross the grid when it goes dark. Red means stop",
         "Press Tab to open the circuit map",

@@ -53,20 +53,29 @@ public sealed partial class FacilityGame
         throw new InvalidOperationException("No route to "+gate);
     }
 
+    void ConnectLeads()
+    {
+        PickLead(0,true);
+        DropLead((Array.IndexOf(station.Ports,0)+1)%4);
+        Require(station.Linked==0 && station.Startup<0,"Mismatched lead accepted");
+        for(int i=0;i<4;i++)
+        {
+            PickLead(i,i%2==0);
+            int socket=Array.IndexOf(station.Ports,i);
+            DropLead(socket);
+            Require(station.Connected(i) && !station.Connect(i,socket),"Repeated lead accepted");
+            if(i<3) Require(mode==Mode.Repair && station.Startup<0,"Premature boot");
+        }
+    }
+
     void CheckStation()
     {
-        Require(!ExitReady && !station.Turn(0),"Parts requirement bypassed");
+        Require(!ExitReady && !station.Connect(0,Array.IndexOf(station.Ports,0)),"Parts requirement bypassed");
         for(int i=0;i<3;i++)
             if(station.Needed(i)) Require(WalkTo(station.Locations[i]),"Unreachable spare part");
         Require(station.Complete && WalkTo(station.Console+Vector2Int.up) && NearStation,"Console access failed");
         Show(Mode.Repair);
-        int[][] targets={
-            new[]{6,10,12,9,5,3,3,10,9},new[]{6,12,5,9,3,10,10,6,9},
-            new[]{3,10,12,12,6,10,3,9,5},new[]{6,10,12,9,6,11,3,9,5}
-        };
-        var target=targets[(sector.Index-1)%4];
-        for(int i=0;i<9 && mode==Mode.Repair;i++)
-            for(int n=0;n<3 && station.Traces[i]!=target[i] && mode==Mode.Repair;n++) TurnTrace(i);
+        ConnectLeads();
         Require(mode==Mode.Play && station.Startup==StationCircuit.BootSeconds,"Circuit did not connect");
         float budget=remaining;
         Show(Mode.Pause);
@@ -177,9 +186,7 @@ public sealed partial class FacilityGame
         Walk(Vector2Int.left,2); Walk(Vector2Int.up);
         TrainingKey(KeyCode.E);
         Require(mode==Mode.Repair,"Training panel unavailable");
-        int[] solution={6,10,12,9,5,3,3,10,9};
-        for(int i=0;i<9 && mode==Mode.Repair;i++)
-            for(int j=0;j<3 && station.Traces[i]!=solution[i] && mode==Mode.Repair;j++) TurnTrace(i);
+        ConnectLeads();
         Require(lesson==7,"Training repair failed");
         Walk(right); Walk(Vector2Int.up,2);
         TrainingClock(StationCircuit.BootSeconds);
@@ -274,9 +281,7 @@ public sealed partial class FacilityGame
         robot.transform.position=At(player)+Vector3.down*.27f;
         station.Collect(station.Locations[0]);
         loot[0].enabled=false;
-        int[] route={6,10,12,9,5,3,3,10,9};
-        for(int i=0;i<9 && station.Startup<0;i++)
-            for(int j=0;j<3 && station.Traces[i]!=route[i] && station.Startup<0;j++) station.Turn(i);
+        for(int i=0;i<4;i++) station.Connect(i,Array.IndexOf(station.Ports,i));
         RunClock(StationCircuit.BootSeconds);
         battery=35;
         yield return new WaitForSecondsRealtime(.65f);
@@ -291,6 +296,10 @@ public sealed partial class FacilityGame
         Show(Mode.Repair);
         yield return new WaitForSecondsRealtime(.35f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-repair.png"));
+        yield return new WaitForSecondsRealtime(.4f);
+        for(int i=0;i<3;i++) { PickLead(i,true); DropLead(Array.IndexOf(station.Ports,i)); }
+        yield return new WaitForSecondsRealtime(.35f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"leads.png"));
         yield return new WaitForSecondsRealtime(.5f);
         LoadSector(0,false);
         yield return new WaitForSecondsRealtime(.6f);
