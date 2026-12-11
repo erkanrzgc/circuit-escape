@@ -153,10 +153,56 @@ public sealed partial class FacilityGame
         if(!condition) throw new InvalidOperationException(reason);
     }
 
+    void CheckGraduation()
+    {
+        var right=Vector2Int.right;
+        void Walk(Vector2Int dir,int count=1)
+        {
+            for(int i=0;i<count;i++) TrainStep(dir,true);
+        }
+        Require(training && lesson==0 && !wallet.certified,"Training gate bypass");
+        Walk(right);
+        TrainStep(right,false);
+        Require(player.x==3,"Sprint not required");
+        Walk(right,4);
+        Require(lesson==3 && DockCount()==1,"Training cart failed");
+        Walk(Vector2Int.down,2);
+        Walk(right); Walk(Vector2Int.up);
+        TrainingKey(KeyCode.E);
+        Require(lesson==4 && battery==15,"Switch exercise failed");
+        Walk(right,3);
+        TrainingClock(3);
+        Require(lesson==5,"Charge exercise failed");
+        Walk(right); Walk(Vector2Int.down,3);
+        Walk(Vector2Int.left,2); Walk(Vector2Int.up);
+        TrainingKey(KeyCode.E);
+        Require(mode==Mode.Repair,"Training panel unavailable");
+        int[] solution={6,10,12,9,5,3,3,10,9};
+        for(int i=0;i<9 && mode==Mode.Repair;i++)
+            for(int j=0;j<3 && station.Traces[i]!=solution[i] && mode==Mode.Repair;j++) TurnTrace(i);
+        Require(lesson==7,"Training repair failed");
+        Walk(right); Walk(Vector2Int.up,2);
+        TrainingClock(10);
+        Require(lesson==8,"Startup exercise failed");
+        Walk(Vector2Int.down); Walk(right,5);
+        Require(player.x==15,"Active grid crossed");
+        TrainingClock(2.1f); Walk(right,2);
+        TrainingKey(KeyCode.Tab); TrainingKey(KeyCode.H);
+        Walk(right,4);
+        Require(mode==Mode.Shop && wallet.credits==100 && wallet.certified,"Graduation failed");
+        Require(wallet.Graduate()==0 && !wallet.Buy(2),"Duplicate or overpriced purchase");
+        Purchase(0);
+        Require(wallet.credits==0 && wallet.Has(0) && !wallet.Buy(0),"Purchase failed");
+        var copy=JsonUtility.FromJson<EnergyWallet>(JsonUtility.ToJson(wallet));
+        Require(copy.Has(0) && copy.certified && copy.credits==0,"Profile round trip failed");
+        Require(copy.Clear(2,true,true)==175 && copy.Clear(2,true,true)==0,"Duplicate clear reward");
+        Debug.Log("TRAINING AND CREDITS VERIFIED");
+    }
+
     IEnumerator VerifyFacility(string path,bool slice)
     {
         Directory.CreateDirectory(path);
-        int prior=PlayerPrefs.GetInt(ProgressKey);
+        Application.runInBackground=true;
         yield return new WaitForSecondsRealtime(.4f);
         foreach(string title in new[]{"CIRCUIT","ESCAPE"})
         {
@@ -164,6 +210,17 @@ public sealed partial class FacilityGame
             Require(label!=null && label.cachedTextGenerator.vertexCount>0,"Invisible title "+title);
         }
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-menu.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        OpenDirectory();
+        yield return new WaitForSecondsRealtime(.7f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"training.png"));
+        yield return new WaitForSecondsRealtime(.45f);
+        try { CheckGraduation(); }
+        catch(Exception error) { Debug.LogException(error); Application.Quit(1); yield break; }
+        yield return new WaitForSecondsRealtime(.35f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"shop.png"));
+        yield return new WaitForSecondsRealtime(.45f);
+        LeaveShop();
         yield return new WaitForSecondsRealtime(.5f);
         OpenDirectory();
         yield return new WaitForSecondsRealtime(.35f);
@@ -232,12 +289,12 @@ public sealed partial class FacilityGame
                 alarm=.4f;
                 Show(Mode.Pause);
             }
-            PlayerPrefs.SetInt(ProgressKey,prior); PlayerPrefs.Save();
+
             Debug.Log($"FACILITY VERIFIED {UnityEngine.Screen.width}x{UnityEngine.Screen.height}");
         }
         catch(Exception error)
         {
-            PlayerPrefs.SetInt(ProgressKey,prior); PlayerPrefs.Save();
+
             Debug.LogException(error);
             Application.Quit(1);
             yield break;
