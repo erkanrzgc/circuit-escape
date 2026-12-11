@@ -14,7 +14,7 @@ public sealed partial class FacilityGame
 
     void SaveWallet()
     {
-        if(!checking) wallet.Save();
+        if(!Isolated) wallet.Save();
     }
 
     void DrawShop(Transform card)

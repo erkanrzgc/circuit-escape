@@ -24,13 +24,23 @@ public sealed partial class FacilityGame : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void StartGame() => new GameObject("Circuit Escape / Facility").AddComponent<FacilityGame>();
 
+    bool presentation;
+    bool Isolated => checking || presentation;
+
     void Awake()
     {
         checking=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-facility-verify")>=0;
-        wallet=checking ? new EnergyWallet() : EnergyWallet.Load();
-        unlocked=Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey),0,FacilitySector.Count);
+        presentation=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-class-demo")>=0;
+        wallet=Isolated ? new EnergyWallet() : EnergyWallet.Load();
+        unlocked=Isolated ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey),0,FacilitySector.Count);
         CreatePresentation();
-        Show(Mode.Menu);
+        OpenProfile();
+    }
+
+    void OpenProfile()
+    {
+        if(wallet.certified) Show(Mode.Menu);
+        else StartTraining();
     }
 
     void Update()
@@ -231,7 +241,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         {
             unlocked=Mathf.Max(unlocked,sector.Index+1);
             earned=wallet.Clear(sector.Index,hints==HintLimit,!died);
-            if(!checking) { PlayerPrefs.SetInt(ProgressKey,unlocked); wallet.Save(); }
+            if(!Isolated) { PlayerPrefs.SetInt(ProgressKey,unlocked); wallet.Save(); }
             PlaySound("clear");
             if(sector.Index==FacilitySector.Count-1) Show(Mode.Won);
             else EnterHub(sector.Index);
