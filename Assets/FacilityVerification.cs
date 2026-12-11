@@ -245,6 +245,19 @@ public sealed partial class FacilityGame
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-directory.png"));
         yield return new WaitForSecondsRealtime(.45f);
         LoadSector(1,false);
+        player=station.Pad;
+        robot.transform.position=At(player)+Vector3.down*.27f;
+        station.Collect(station.Locations[0]);
+        loot[0].enabled=false;
+        int[] route={6,10,12,9,5,3,3,10,9};
+        for(int i=0;i<9 && station.Startup<0;i++)
+            for(int j=0;j<3 && station.Traces[i]!=route[i] && station.Startup<0;j++) station.Turn(i);
+        RunClock(StationCircuit.BootSeconds);
+        battery=35;
+        yield return new WaitForSecondsRealtime(.65f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"charging.png"));
+        yield return new WaitForSecondsRealtime(.45f);
+        LoadSector(1,false);
         yield return new WaitForSecondsRealtime(.6f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-charger.png"));
         yield return new WaitForSecondsRealtime(.45f);
