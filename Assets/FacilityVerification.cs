@@ -220,7 +220,21 @@ public sealed partial class FacilityGame
         yield return new WaitForSecondsRealtime(.7f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"training.png"));
         yield return new WaitForSecondsRealtime(.45f);
-        try { CheckGraduation(); }
+        try
+        {
+            CheckGraduation();
+            string sample=Path.Combine(path,"profile-"+Guid.NewGuid().ToString("N")+".json");
+            var demo=new EnergyWallet { certified=true, unlocked=4, credits=275, upgrades=3 };
+            Require(demo.Write(sample),"Profile creation failed");
+            demo.credits=125;
+            Require(demo.Write(sample),"Profile replacement failed");
+            var saved=EnergyWallet.Read(sample);
+            Require(saved.certified && saved.unlocked==4 && saved.credits==125 && saved.Has(1),"Profile persistence failed");
+            File.Delete(sample);
+            var fresh=EnergyWallet.Read(sample);
+            Require(!fresh.certified && fresh.credits==0 && fresh.unlocked==0 && fresh.upgrades==0,"Reset failed");
+            Debug.Log("SINGLE SAVE RESET VERIFIED");
+        }
         catch(Exception error) { Debug.LogException(error); Application.Quit(1); yield break; }
         yield return new WaitForSecondsRealtime(.35f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"shop.png"));
