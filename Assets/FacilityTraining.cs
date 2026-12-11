@@ -11,7 +11,7 @@ public sealed partial class FacilityGame
     SpriteRenderer practiceGrid;
     static readonly string[] Lessons={
         "Move to the marker   /   WASD or arrow keys",
-        "Hold Shift and move right to sprint",
+        "Sprint   /   Hold Shift + D or Shift + Right Arrow",
         "Stand left of the battery and push it right onto the socket",
         "Walk around the battery to the switch, then press E",
         "Battery low! Stand on the lightning pad to recharge",
@@ -101,7 +101,7 @@ public sealed partial class FacilityGame
     void Guide()
     {
         taskLabel.text=lesson==7 && !station.Ready ? $"Charger starting   {Mathf.CeilToInt(station.Startup)}s" :
-            lesson==2 && player.x==6 ? "Keep pushing right   /   Hold D" :
+            lesson==2 && player.x==6 ? "Keep pushing   /   D or Right Arrow" :
             lesson==8 && PulseLive ? "Red grid   /   Wait for the lights to go dark" : Lessons[lesson];
         guide.gameObject.SetActive(!scan && lesson!=10);
         var p=cameraView.WorldToViewportPoint(At(Goal()));

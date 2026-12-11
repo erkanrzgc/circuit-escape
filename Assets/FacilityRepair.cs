@@ -112,7 +112,7 @@ public sealed partial class FacilityGame
             ColorBox(tile.transform,"Pin",0,0,7,7,Ink);
         }
         TextAt(card,hintTime>0 ? "Start at IN. The powered path glows turquoise." :
-            "Click to rotate   /   WASD + E   /   H hint",0,-169,730,32,17,White);
+            "Click to rotate   /   WASD or arrows + E   /   H hint",0,-169,730,32,17,White);
         ButtonAt(card,"Back   [Esc]",0,-214,180,()=>Show(Mode.Play));
     }
 }

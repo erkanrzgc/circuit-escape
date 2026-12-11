@@ -177,7 +177,7 @@ public sealed partial class FacilityGame
                     0,89,780,45,23,pause||won ? Mint : Amber);
                 if(pause)
                 {
-                    TextAt(card,"WASD   Move       E   Inspect       Tab   Map       R   Restart",0,52,760,28,16,Dim);
+                    TextAt(card,"WASD / Arrow keys   Move      Shift   Sprint      E   Inspect      Tab   Map      R   Restart",0,52,760,28,16,Dim);
                     ButtonAt(card,"Resume",0,17,340,()=>Show(Mode.Play),true);
                     ButtonAt(card,training ? "Restart training" : "Restart sector",0,-38,340,()=>{
                         if(training) StartTraining(); else LoadSector(sector.Index,false);

@@ -2,6 +2,7 @@ using UnityEngine;
 
 public sealed class StationCircuit
 {
+    public const float BootSeconds=6;
     public static readonly int[] Limits={0,360,300,300,240,240,210,180};
     public static readonly string[] Parts={"Cable","Fuse","Board"};
     static readonly int[] Kits={0,1,2,4,3,5,6,7};
@@ -77,7 +78,7 @@ public sealed class StationCircuit
         Rotate(i);
         Trace();
         if((Lit&32)==0 || (Traces[5]&2)==0) return false;
-        Startup=10;
+        Startup=BootSeconds;
         return true;
     }
 

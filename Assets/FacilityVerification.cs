@@ -67,13 +67,13 @@ public sealed partial class FacilityGame
         var target=targets[(sector.Index-1)%4];
         for(int i=0;i<9 && mode==Mode.Repair;i++)
             for(int n=0;n<3 && station.Traces[i]!=target[i] && mode==Mode.Repair;n++) TurnTrace(i);
-        Require(mode==Mode.Play && station.Startup==10,"Circuit did not connect");
+        Require(mode==Mode.Play && station.Startup==StationCircuit.BootSeconds,"Circuit did not connect");
         float budget=remaining;
         Show(Mode.Pause);
         RunClock(12);
-        Require(remaining==budget && station.Startup==10 && battery==100,"Pause leaked game time");
+        Require(remaining==budget && station.Startup==StationCircuit.BootSeconds && battery==100,"Pause leaked game time");
         Show(Mode.Play);
-        RunClock(9);
+        RunClock(StationCircuit.BootSeconds-1);
         Require(!station.Ready && !charged,"Premature station activation");
         RunClock(1);
         Require(station.Ready && WalkTo(station.Pad),"Pad inaccessible");
@@ -182,7 +182,7 @@ public sealed partial class FacilityGame
             for(int j=0;j<3 && station.Traces[i]!=solution[i] && mode==Mode.Repair;j++) TurnTrace(i);
         Require(lesson==7,"Training repair failed");
         Walk(right); Walk(Vector2Int.up,2);
-        TrainingClock(10);
+        TrainingClock(StationCircuit.BootSeconds);
         Require(lesson==8,"Startup exercise failed");
         Walk(Vector2Int.down); Walk(right,5);
         Require(player.x==15,"Active grid crossed");
