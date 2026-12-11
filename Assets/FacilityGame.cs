@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed partial class FacilityGame : MonoBehaviour
 {
     enum Mode { Menu, Shop, Story, Hub, Play, Pause, Repair, Diagnostics, Settings, Failed, Won }
-    const string ProgressKey = "Facility.Stage.v1";
+
     const float StepTime=.155f, PushTime=.22f;
     Mode mode, settingsReturn;
     FacilitySector sector;
@@ -24,15 +24,12 @@ public sealed partial class FacilityGame : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void StartGame() => new GameObject("Circuit Escape / Facility").AddComponent<FacilityGame>();
 
-    bool presentation;
-    bool Isolated => checking || presentation;
 
     void Awake()
     {
         checking=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-facility-verify")>=0;
-        presentation=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-class-demo")>=0;
-        wallet=Isolated ? new EnergyWallet() : EnergyWallet.Load();
-        unlocked=Isolated ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey),0,FacilitySector.Count);
+        wallet=checking ? new EnergyWallet() : EnergyWallet.Load();
+        unlocked=Mathf.Clamp(wallet.unlocked,0,FacilitySector.Count);
         CreatePresentation();
         OpenProfile();
     }
@@ -242,7 +239,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         {
             unlocked=Mathf.Max(unlocked,sector.Index+1);
             earned=wallet.Clear(sector.Index,hints==HintLimit,!died);
-            if(!Isolated) { PlayerPrefs.SetInt(ProgressKey,unlocked); wallet.Save(); }
+            SaveWallet();
             PlaySound("clear");
             if(sector.Index==FacilitySector.Count-1) Show(Mode.Won);
             else EnterHub(sector.Index);

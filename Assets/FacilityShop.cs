@@ -14,7 +14,8 @@ public sealed partial class FacilityGame
 
     void SaveWallet()
     {
-        if(!Isolated) wallet.Save();
+        wallet.unlocked=unlocked;
+        if(!checking) wallet.Write(EnergyWallet.SavePath);
     }
 
     void DrawShop(Transform card)
