@@ -74,6 +74,8 @@ public sealed partial class FacilityGame
             PlaySound("activate");
             consoleView.sprite=FacilityArt.Get("repair-on",sector.Theme);
             flashTime=hintTime=0;
+            if(training) NextLesson();
+            else Credit(wallet.Award(ref wallet.repairs,sector.Index,25));
             Show(Mode.Play);
         }
         else { PlaySound("relay"); DrawUi(); }

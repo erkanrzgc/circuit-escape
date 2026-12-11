@@ -16,7 +16,7 @@ public sealed partial class FacilityGame
     readonly List<SpriteRenderer> gridTrap=new List<SpriteRenderer>();
     HashSet<Vector2Int> savedCarts;
     bool[] savedGates;
-    bool ExitReady => power.Exit && (station==null || charged);
+    bool ExitReady => training ? lesson>=11 : power.Exit && (station==null || charged);
     bool NearStation => station!=null && (player-station.Console).sqrMagnitude<=1;
     bool PulseLive => pulseTime>=3.6f;
     bool OnTrap(Vector2Int cell) => sector.Index>=3 && cell.x==sector.Width-9 &&
@@ -30,7 +30,8 @@ public sealed partial class FacilityGame
         hintTime=flashTime=pulseTime=0;
         expired=charged=false;
         savedCarts=null;
-        hints=3;
+        hints=HintLimit;
+        died=false; shieldTime=0; lampOn=true;
         cursor=3;
     }
 
@@ -55,7 +56,7 @@ public sealed partial class FacilityGame
         Color glow=station.Ready ? Mint : Amber;
         glow.a=station.Startup<0 ? .1f : .16f+.21f*wave;
         padHalo.color=glow;
-        robot.Renderer.color=battery<=20 ? new Color(1,.58f+.2f*wave,.35f) : Color.white;
+        robot.Renderer.color=battery<=20 ? new Color(1,.58f+.2f*wave,.35f) : wallet.Has(5) ? Amber : Color.white;
         foreach(var tile in gridTrap)
         {
             tile.sprite=FacilityArt.Get(PulseLive ? "hazard-on" : "hazard",sector.Theme);
@@ -114,13 +115,14 @@ public sealed partial class FacilityGame
             Message("Checkpoint restored");
         }
         remaining=time;
-        hints=left;
+        hints=left; died=true;
     }
 
     void RunClock(float dt)
     {
         if(mode!=Mode.Play && mode!=Mode.Repair && mode!=Mode.Diagnostics) return;
-        flashTime-=dt; hintTime-=dt;
+        flashTime-=dt; hintTime-=dt; shieldTime-=dt;
+        if(power.Hazard && System.Array.IndexOf(sector.Hazards,player)>=0 && ElectricHit("Live test floor")) return;
         if(station==null) return;
         float previous=remaining;
         remaining=Mathf.Max(0,remaining-dt);
@@ -140,14 +142,14 @@ public sealed partial class FacilityGame
             Message("Charger online");
         }
         pulseTime=Mathf.Repeat(pulseTime+dt,5.5f);
-        if(PulseLive && OnTrap(player)) { Fail("Pulse grid overload"); return; }
+        if(PulseLive && OnTrap(player) && ElectricHit("Pulse grid overload")) return;
         float before=battery;
         if(player==station.Pad && station.Ready)
         {
-            battery=Mathf.Min(100,battery+dt*20);
+            battery=Mathf.Min(100,battery+dt*(wallet.Has(0) ? 26 : 20));
             if(!charged || before<100 && battery==100 && (savedCarts==null || !savedCarts.SetEquals(carts) || SwitchesChanged())) SavePad();
         }
-        else battery-=dt*(100f/180);
+        else battery-=dt*(100f/(wallet.Has(1) ? 216 : 180));
         if(before>10 && battery<=10) PlaySound("alarm");
         if(battery<=0) { Fail("Battery depleted"); return; }
         UpdateServiceArt();
@@ -170,7 +172,7 @@ public sealed partial class FacilityGame
     {
         if(energyLabel==null) return;
         int s=Mathf.CeilToInt(remaining);
-        energyLabel.text=$"{s/60:00}:{s%60:00}      Battery   {Mathf.CeilToInt(battery)}%";
+        energyLabel.text=training ? $"Battery   {Mathf.CeilToInt(battery)}%" : $"{s/60:00}:{s%60:00}      Battery   {Mathf.CeilToInt(battery)}%";
         energyLabel.color=s<=30 ? new Color(1,.38f,.32f) : White;
         energyFill.color=battery<=20 ? Amber : Mint;
         energyFill.rectTransform.localScale=new Vector3(battery*.01f,1,1);

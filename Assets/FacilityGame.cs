@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed partial class FacilityGame : MonoBehaviour
 {
-    enum Mode { Menu, Hub, Play, Pause, Repair, Diagnostics, Settings, Failed, Won }
+    enum Mode { Menu, Shop, Story, Hub, Play, Pause, Repair, Diagnostics, Settings, Failed, Won }
     const string ProgressKey = "Facility.Stage.v1";
     const float StepTime=.155f, PushTime=.22f;
     Mode mode, settingsReturn;
@@ -26,6 +26,8 @@ public sealed partial class FacilityGame : MonoBehaviour
 
     void Awake()
     {
+        checking=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-facility-verify")>=0;
+        wallet=checking ? new EnergyWallet() : EnergyWallet.Load();
         unlocked=Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey),0,FacilitySector.Count);
         CreatePresentation();
         Show(Mode.Menu);
@@ -34,7 +36,10 @@ public sealed partial class FacilityGame : MonoBehaviour
     void Update()
     {
         UpdateView();
-        RunClock(Time.unscaledDeltaTime);
+        if(mode==Mode.Story) { StoryFrame(); return; }
+        if(mode==Mode.Shop) { if(Input.GetKeyDown(KeyCode.Escape)) LeaveShop(); return; }
+        if(training) TrainingClock(Time.unscaledDeltaTime);
+        else RunClock(Time.unscaledDeltaTime);
         if(mode==Mode.Repair)
         {
             RepairInput();
@@ -55,7 +60,7 @@ public sealed partial class FacilityGame : MonoBehaviour
             return;
         }
         if((mode==Mode.Play || mode==Mode.Failed) && Input.GetKeyDown(KeyCode.R))
-        { if(mode==Mode.Failed) Recover(); else LoadSector(sector.Index,false); return; }
+        { if(training) StartTraining(); else if(mode==Mode.Failed) Recover(); else LoadSector(sector.Index,false); return; }
         if(mode==Mode.Hub && walkingHub)
         {
             if(motion>0) return;
@@ -72,6 +77,15 @@ public sealed partial class FacilityGame : MonoBehaviour
             return;
         }
         if(mode!=Mode.Play) return;
+        if(training)
+        {
+            if(motion>0) return;
+            foreach(var key in new[]{KeyCode.E,KeyCode.Tab,KeyCode.H})
+                if(Input.GetKeyDown(key)) { TrainingKey(key); return; }
+            TrainStepFromInput();
+            return;
+        }
+        if(Input.GetKeyDown(KeyCode.F) && workLight!=null) lampOn=!lampOn;
         if(Input.GetKeyDown(KeyCode.H) && hints>0 && hintTime<=0)
         {
             flashTime=0; hintTime=7; hints--;
@@ -130,8 +144,18 @@ public sealed partial class FacilityGame : MonoBehaviour
         DrawUi();
     }
 
+    void TrainStepFromInput()
+    {
+        if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)) TrainStep(Vector2Int.down,Sprint);
+        else if(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)) TrainStep(Vector2Int.up,Sprint);
+        else if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)) TrainStep(Vector2Int.left,Sprint);
+        else if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)) TrainStep(Vector2Int.right,Sprint);
+    }
+
     void LoadSector(int index,bool restoreProgress=true)
     {
+        if(!wallet.certified) { StartTraining(); return; }
+        training=false;
         walkingHub=false;
         selected=index;
         sector=FacilitySector.Create(index);
@@ -184,11 +208,16 @@ public sealed partial class FacilityGame : MonoBehaviour
             }
         }
         BeginStep(next,movingCart!=null);
+        if(tokenView!=null && player==tokenCell)
+        {
+            tokenView.enabled=false;
+            Credit(wallet.Award(ref wallet.tokens,sector.Index,10));
+        }
         if(station!=null)
         {
             if(movingCart!=null) battery-=1.5f;
             if(battery<=0) { Fail("Battery depleted"); return true; }
-            if(PulseLive && OnTrap(player)) { Fail("Pulse grid overload"); return true; }
+            if(PulseLive && OnTrap(player) && ElectricHit("Pulse grid overload")) return true;
             Pickup();
         }
         power.Update(carts);
@@ -197,11 +226,12 @@ public sealed partial class FacilityGame : MonoBehaviour
         CheckAlarm();
         RefreshPower(movingCart!=null);
         foreach(var hazard in sector.Hazards)
-            if(player==hazard && power.Hazard) { Fail("Live test floor"); return true; }
+            if(player==hazard && power.Hazard && ElectricHit("Live test floor")) return true;
         if(player==sector.Exit && ExitReady)
         {
             unlocked=Mathf.Max(unlocked,sector.Index+1);
-            PlayerPrefs.SetInt(ProgressKey,unlocked); PlayerPrefs.Save();
+            earned=wallet.Clear(sector.Index,hints==HintLimit,!died);
+            if(!checking) { PlayerPrefs.SetInt(ProgressKey,unlocked); wallet.Save(); }
             PlaySound("clear");
             if(sector.Index==FacilitySector.Count-1) Show(Mode.Won);
             else EnterHub(sector.Index);
@@ -213,7 +243,8 @@ public sealed partial class FacilityGame : MonoBehaviour
     {
         from=At(player);
         player=next;
-        moveDuration=pushing ? PushTime : StepTime;
+        moveDuration=pushing ? PushTime : StepTime/(Sprint ? 1.55f : 1f)/(wallet.Has(2) ? 1.1f : 1f);
+        if(!training && mode==Mode.Play && Sprint && station!=null && !pushing) battery-=.18f;
         motion=moveDuration;
         leftFoot=!leftFoot;
         contactPlayed=false;
@@ -239,6 +270,7 @@ public sealed partial class FacilityGame : MonoBehaviour
 
     void Fail(string reason)
     {
+        died=true;
         notice=reason;
         PlaySound("failure");
         robot.Pose(facing,0,false,overloaded:true);
@@ -248,7 +280,7 @@ public sealed partial class FacilityGame : MonoBehaviour
     void Show(Mode state)
     {
         mode=state;
-        if(board!=null) board.gameObject.SetActive(state!=Mode.Menu && state!=Mode.Won &&
+        if(board!=null) board.gameObject.SetActive(state!=Mode.Menu && state!=Mode.Shop && state!=Mode.Won &&
             (state!=Mode.Hub || walkingHub));
         DrawUi();
     }

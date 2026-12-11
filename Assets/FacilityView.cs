@@ -103,7 +103,7 @@ public sealed partial class FacilityGame
             if(sector.Tiles[x,y]=='#') walls[p]=Tile("wall",p,y*3+4);
             else
             {
-                Tile((x+y)%2==0 ? "floor0" : "floor1",p,-10);
+                Tile(training ? "practice" : (x+y)%2==0 ? "floor0" : "floor1",p,-10);
                 if(sector.Tiles[x,y]=='M') walls[p]=Tile("machine",p,y*3+4);
             }
         }
@@ -130,6 +130,7 @@ public sealed partial class FacilityGame
         robot.Pose(facing,-1,false);
         cameraView.transform.position=At(player)+Vector3.back*10;
         SpawnService();
+        SpawnRewards();
         CreateLighting();
         RefreshPower();
     }
@@ -186,7 +187,17 @@ public sealed partial class FacilityGame
     {
         UpdateAmbience();
         if(robot==null || sector==null) return;
-        UpdateLighting();
+        if(!training) UpdateLighting();
+        if(mode==Mode.Play && !training)
+        {
+            if(tokenView!=null) tokenView.transform.position=At(tokenCell)+Vector3.up*.08f*Mathf.Sin(Time.time*4);
+            if(workLight!=null)
+            {
+                workLight.enabled=lampOn;
+                workLight.transform.position=robot.transform.position+new Vector3(facing.x,-facing.y)*1.5f;
+            }
+            if(station==null && wallet.Has(5)) robot.Renderer.color=Amber;
+        }
         machineHum.volume=mode==Mode.Play && power!=null && power.Machine ?
             Mathf.Clamp01(1-Vector2Int.Distance(player,sector.Machine)/11)*hum.volume*.50f : 0;
         if((mode==Mode.Play || mode==Mode.Hub) && motion>0)
