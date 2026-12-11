@@ -22,6 +22,21 @@ public static class FacilityArt
         bool online = key.EndsWith("-on", StringComparison.Ordinal);
         switch (key)
         {
+            case "credit":
+                canvas.Shadow(64,95,35,9);
+                canvas.Disc(64,60,35,Void);
+                canvas.Disc(64,60,31,Amber);
+                canvas.Disc(64,60,24,Hex(0xa35518));
+                canvas.Line(69,41,55,62,7,Amber);
+                canvas.Line(55,62,73,62,7,Amber);
+                canvas.Line(73,62,59,80,7,Amber);
+                break;
+            case "practice":
+                canvas.Box(0,0,128,128,Hex(0x637b88));
+                canvas.Gradient(2,2,126,126,5,Hex(0xc5d6da),Hex(0x8fa8b3));
+                canvas.Outline(6,6,122,122,4,1,Hex(0xdde8ea));
+                canvas.Box(52,3,76,6,Hex(0x536d79));
+                break;
             case "Cable": case "Fuse": case "Board": case "charger": case "charger-on": case "repair": case "repair-on":
                 DrawService(canvas,key,online); break;
             case "floor1": DrawFloor(canvas, true); break;
@@ -641,5 +656,3 @@ public static class FacilityArt
     static float Clamp(float value) => Math.Max(0, Math.Min(1, value));
     static byte Byte(float value) => (byte)Math.Max(0, Math.Min(255, value + .5f));
 }
-
-

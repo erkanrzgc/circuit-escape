@@ -43,6 +43,20 @@ public sealed class FacilitySector
     public bool Walkable(Vector2Int p) =>
         p.x >= 0 && p.y >= 0 && p.x < Width && p.y < Height && Tiles[p.x,p.y] == '.';
 
+    public static FacilitySector Training()
+    {
+        var room=Create(1);
+        room.Entry=new Vector2Int(2,8);
+        room.Carts=new[]{new Vector2Int(6,8)};
+        room.Sockets=new[]{new Vector2Int(8,8)};
+        room.Panels=new[]{new Panel { Cell=new Vector2Int(8,7),Gate="source",Name="Training switch",Kind="switch" }};
+        room.Exit=new Vector2Int(21,8);
+        for(int y=0;y<room.Height;y++)
+        for(int x=0;x<room.Width;x++)
+            room.Tiles[x,y]=x<1 || x>22 || y<5 || y>11 || (x==16 && y!=8) ? '#' : '.';
+        return room;
+    }
+
     public static FacilitySector Create(int index)
     {
         int w = new[] {24,24,24,26,28,28,32,36}[index];
