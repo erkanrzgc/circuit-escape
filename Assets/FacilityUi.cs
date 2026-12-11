@@ -28,6 +28,7 @@ public sealed partial class FacilityGame
     {
         var label=Box(parent,"Label",x,y,w,h).gameObject.AddComponent<Text>();
         label.font=Resources.Load<Font>(size>=25 ? "ChakraPetch-Bold" : "ChakraPetch-Medium");
+        label.verticalOverflow=VerticalWrapMode.Overflow;
         label.fontSize=size; label.color=color; label.alignment=align; label.text=value;
         label.raycastTarget=false;
         return label;
@@ -66,8 +67,8 @@ public sealed partial class FacilityGame
             var fit=art.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio=16f/9;
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
-            TextAt(ui,"CIRCUIT",-265,192,500,124,98,White,TextAnchor.MiddleLeft);
-            TextAt(ui,"ESCAPE",-265,104,500,124,98,Mint,TextAnchor.MiddleLeft);
+            TextAt(ui,"CIRCUIT",-265,192,500,160,98,White,TextAnchor.MiddleLeft);
+            TextAt(ui,"ESCAPE",-265,104,500,160,98,Mint,TextAnchor.MiddleLeft);
             MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-25,
                 ()=>LoadSector(unlocked==8 ? 0 : unlocked,false),true);
             MenuItem("Sectors",-83,OpenDirectory);
@@ -285,4 +286,5 @@ public sealed partial class FacilityGame
         TextAt(map,"LIVE GREEN   /   RETURN DOTTED   /   FEED OFF AMBER",0,-126,350,28,12,Dim);
     }
 }
+
 

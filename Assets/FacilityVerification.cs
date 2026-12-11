@@ -112,7 +112,16 @@ public sealed partial class FacilityGame
         Directory.CreateDirectory(path);
         int prior=PlayerPrefs.GetInt(ProgressKey);
         yield return new WaitForSecondsRealtime(.4f);
+        foreach(string title in new[]{"CIRCUIT","ESCAPE"})
+        {
+            var label=Array.Find(ui.GetComponentsInChildren<UnityEngine.UI.Text>(),t=>t.text==title);
+            Require(label!=null && label.cachedTextGenerator.vertexCount>0,"Invisible title "+title);
+        }
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-menu.png"));
+        yield return new WaitForSecondsRealtime(.5f);
+        OpenDirectory();
+        yield return new WaitForSecondsRealtime(.35f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-directory.png"));
         yield return new WaitForSecondsRealtime(.5f);
         LoadSector(0,false);
         yield return new WaitForSecondsRealtime(.6f);
@@ -188,3 +197,4 @@ public sealed partial class FacilityGame
         Application.Quit();
     }
 }
+
