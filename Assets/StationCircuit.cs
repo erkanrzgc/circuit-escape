@@ -38,7 +38,7 @@ public sealed class StationCircuit
             for(int j=0;j<(i*7+n+i/3)%4;j++) Rotate(i);
         }
         Trace();
-        if((Lit&32)!=0 && (Traces[5]&2)!=0) Rotate(3);
+        while((Traces[3]&8)!=0) Rotate(3);
         Trace();
     }
 

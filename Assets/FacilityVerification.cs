@@ -26,7 +26,7 @@ public sealed partial class FacilityGame
             {
                 var next=cell+offset;
                 if(previous.ContainsKey(next) || !sector.Walkable(next) || carts.Contains(next) ||
-                    next==sector.Machine || (next==sector.Exit && !power.Exit)) continue;
+                    next==sector.Machine || (next==sector.Exit && !ExitReady) || station!=null && next==station.Console || OnTrap(next) && PulseLive) continue;
                 if(Array.Exists(sector.Panels,p=>p.Cell==next) || power.Hazard && Array.IndexOf(sector.Hazards,next)>=0) continue;
                 previous.Add(next,cell); queue.Enqueue(next);
             }
@@ -53,10 +53,50 @@ public sealed partial class FacilityGame
         throw new InvalidOperationException("No route to "+gate);
     }
 
+    void CheckStation()
+    {
+        Require(!ExitReady && !station.Turn(0),"Parts requirement bypassed");
+        for(int i=0;i<3;i++)
+            if(station.Needed(i)) Require(WalkTo(station.Locations[i]),"Unreachable spare part");
+        Require(station.Complete && WalkTo(station.Console+Vector2Int.up) && NearStation,"Console access failed");
+        Show(Mode.Repair);
+        int[][] targets={
+            new[]{6,10,12,9,5,3,3,10,9},new[]{6,12,5,9,3,10,10,6,9},
+            new[]{3,10,12,12,6,10,3,9,5},new[]{6,10,12,9,6,11,3,9,5}
+        };
+        var target=targets[(sector.Index-1)%4];
+        for(int i=0;i<9 && mode==Mode.Repair;i++)
+            for(int n=0;n<3 && station.Traces[i]!=target[i] && mode==Mode.Repair;n++) TurnTrace(i);
+        Require(mode==Mode.Play && station.Startup==10,"Circuit did not connect");
+        RunClock(9);
+        Require(!station.Ready && !charged,"Premature station activation");
+        RunClock(1);
+        Require(station.Ready && WalkTo(station.Pad),"Pad inaccessible");
+        float prior=remaining, low=battery;
+        RunClock(.1f);
+        Require(charged && battery>low && remaining<prior,"Charge and clock incorrect");
+        Require(WalkTo(station.Pad+Vector2Int.left),"No pad exit");
+        battery=.01f;
+        RunClock(.1f);
+        Require(mode==Mode.Failed,"Battery failure missed");
+        prior=remaining;
+        Recover();
+        Require(mode==Mode.Play && remaining==prior && player==station.Pad && battery==100,"Checkpoint failed");
+        if(sector.Index>=3)
+        {
+            pulseTime=0;
+            Require(WalkTo(new Vector2Int(sector.Width-9,sector.Height/2)),"Trap inaccessible");
+            RunClock(4);
+            Require(mode==Mode.Failed,"Grid did not trip");
+            Recover();
+        }
+    }
+
     void SolveSector(int index)
     {
         LoadSector(index,false);
         Require(!power.Exit,"Exit started powered");
+        if(index>0) CheckStation();
         foreach(var cart in sector.Carts)
         {
             Require(WalkTo(cart+Vector2Int.left),"No access to power cart");
@@ -122,6 +162,16 @@ public sealed partial class FacilityGame
         OpenDirectory();
         yield return new WaitForSecondsRealtime(.35f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-directory.png"));
+        yield return new WaitForSecondsRealtime(.45f);
+        LoadSector(1,false);
+        yield return new WaitForSecondsRealtime(.6f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-charger.png"));
+        yield return new WaitForSecondsRealtime(.45f);
+        WalkTo(station.Locations[0]);
+        WalkTo(station.Console+Vector2Int.up);
+        Show(Mode.Repair);
+        yield return new WaitForSecondsRealtime(.35f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"facility-repair.png"));
         yield return new WaitForSecondsRealtime(.5f);
         LoadSector(0,false);
         yield return new WaitForSecondsRealtime(.6f);
@@ -156,7 +206,11 @@ public sealed partial class FacilityGame
             if(!slice)
             {
                 LoadSector(1);
-                Require(power.Exit && DockCount()==sector.Sockets.Length,"Completed sector did not restore");
+                remaining=.01f;
+                RunClock(.1f);
+                Require(mode==Mode.Failed && expired,"Sector deadline missed");
+                Recover();
+                Require(remaining==360 && !station.Ready,"Sector timeout reset failed");
                 EnterHub(1);
                 Require(HubFloor(new Vector2Int(7,4)),"Restored corridor shortcut missing");
                 LoadSector(5,false);
@@ -197,4 +251,3 @@ public sealed partial class FacilityGame
         Application.Quit();
     }
 }
-

@@ -165,7 +165,7 @@ public sealed partial class FacilityGame : MonoBehaviour
             foreach(var cell in sector.Hazards) if(beyond==cell) return false;
             if(sector.Tiles[beyond.x,beyond.y]=='#') return false;
             if(station!=null && (beyond==station.Console || beyond==station.Pad ||
-                System.Array.IndexOf(station.Locations,beyond)>=0 || OnTrap(beyond))) return;
+                System.Array.IndexOf(station.Locations,beyond)>=0 || OnTrap(beyond))) return false;
             movingCart=cartViews[next];
             cartViews.Remove(next); cartViews[beyond]=movingCart;
             carts.Remove(next); carts.Add(beyond);
