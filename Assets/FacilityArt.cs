@@ -22,6 +22,8 @@ public static class FacilityArt
         bool online = key.EndsWith("-on", StringComparison.Ordinal);
         switch (key)
         {
+            case "Cable": case "Fuse": case "Board": case "charger": case "charger-on": case "repair": case "repair-on":
+                DrawService(canvas,key,online); break;
             case "floor1": DrawFloor(canvas, true); break;
             case "bulkhead": DrawBulkhead(canvas,false); break;
             case "lamp": DrawBulkhead(canvas,true); break;
@@ -57,6 +59,60 @@ public static class FacilityArt
         sprite.name = texture.name;
         Sprites[(key, theme)] = sprite;
         return sprite;
+    }
+
+    static void DrawService(Canvas c,string key,bool online)
+    {
+        bool pad=key.StartsWith("charger"), panel=key.StartsWith("repair");
+        Color32 lamp=online ? Cyan : Amber;
+        c.Shadow(64,95,50,15);
+        if(pad || panel)
+        {
+            c.Bevel(6,8,122,116,12,c.P.Metal);
+            c.Round(12,14,116,109,9,Void);
+            c.Outline(15,17,113,106,9,3,lamp);
+            if(panel)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    int y=38+22*i;
+                    c.Line(34,y,58,y,5,lamp);
+                    c.Line(58,y,72,y-9,5,lamp);
+                    c.Line(72,y-9,93,y-9,5,lamp);
+                    c.Lamp(34,y,lamp,5);
+                    c.Lamp(93,y-9,lamp,5);
+                }
+            }
+            else
+            {
+                c.Line(72,30,50,63,12,lamp);
+                c.Line(50,63,78,63,12,lamp);
+                c.Line(78,63,56,94,12,lamp);
+                for(int x=26;x<106;x+=17) c.Box(x,112,x+10,116,lamp);
+            }
+            return;
+        }
+        c.Round(18,18,110,108,18,Void);
+        c.Outline(20,20,108,106,16,3,Amber);
+        if(key=="Cable")
+        {
+            c.Outline(36,36,86,88,24,8,Amber);
+            c.Outline(48,48,74,76,12,5,Amber);
+            c.Line(75,85,94,66,6,Amber);
+            c.Box(85,50,99,68,Cyan);
+        }
+        else if(key=="Fuse")
+        {
+            c.Round(48,30,80,96,5,c.P.Rim);
+            c.Box(51,44,77,82,Void);
+            c.Line(64,43,64,83,6,Amber);
+        }
+        else
+        {
+            for(int i=39;i<94;i+=12) { c.Box(i,32,i+4,94,Amber); c.Box(32,i,96,i+4,Amber); }
+            c.Round(38,38,90,88,5,Void);
+            c.Outline(43,43,85,83,4,4,Cyan);
+        }
     }
 
     static void DrawFloor(Canvas c, bool inset)
@@ -585,4 +641,5 @@ public static class FacilityArt
     static float Clamp(float value) => Math.Max(0, Math.Min(1, value));
     static byte Byte(float value) => (byte)Math.Max(0, Math.Min(255, value + .5f));
 }
+
 
