@@ -46,6 +46,7 @@ public sealed partial class FacilityGame : MonoBehaviour
     void Update()
     {
         UpdateView();
+        if(mode==Mode.Menu) { MenuInput(); return; }
         if(mode==Mode.Story) { StoryFrame(); return; }
         if(mode==Mode.Shop) { if(Input.GetKeyDown(KeyCode.Escape)) LeaveShop(); return; }
         if(training) TrainingClock(Time.unscaledDeltaTime);

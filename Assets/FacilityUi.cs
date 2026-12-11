@@ -59,8 +59,11 @@ public sealed partial class FacilityGame
         var root=Box(canvas,"Current interface",0,0,0,0);
         Stretch(root); ui=root;
         status=null; mapPlayer=null; schemeView=null; objective=null;
+        UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents=mode!=Mode.Menu;
+        menuRows.Clear();
         if(mode==Mode.Menu)
         {
+            menuIndex=0;
             var art=Box(ui,"Substation",0,0,0,0).gameObject.AddComponent<RawImage>();
             art.texture=Resources.Load<Texture2D>("Substation");
             art.raycastTarget=false;
@@ -196,6 +199,32 @@ public sealed partial class FacilityGame
         Show(Mode.Hub);
     }
 
+    readonly System.Collections.Generic.List<Button> menuRows=new System.Collections.Generic.List<Button>();
+    int menuIndex;
+
+    void HighlightMenu(int index)
+    {
+        menuIndex=(index+menuRows.Count)%menuRows.Count;
+        for(int i=0;i<menuRows.Count;i++)
+        {
+            var row=menuRows[i];
+            bool focused=i==menuIndex;
+            row.image.color=focused ? Mint : Color.clear;
+            row.transform.GetChild(0).GetComponent<Text>().color=focused ? Ink : White;
+            row.transform.GetChild(1).gameObject.SetActive(focused);
+        }
+    }
+
+    void MenuInput()
+    {
+        if(Input.GetKeyDown(KeyCode.W)||Input.GetKeyDown(KeyCode.A)||Input.GetKeyDown(KeyCode.UpArrow)||Input.GetKeyDown(KeyCode.LeftArrow))
+            HighlightMenu(menuIndex-1);
+        else if(Input.GetKeyDown(KeyCode.S)||Input.GetKeyDown(KeyCode.D)||Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.RightArrow))
+            HighlightMenu(menuIndex+1);
+        else if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter)||Input.GetKeyDown(KeyCode.E))
+            menuRows[menuIndex].onClick.Invoke();
+    }
+
     void MenuItem(string label,int y,UnityAction action,bool primary=false)
     {
         var bg=ColorBox(ui,label,-383,y,256,48,primary ? Mint : new Color(0,0,0,0));
@@ -203,11 +232,16 @@ public sealed partial class FacilityGame
         var button=bg.gameObject.AddComponent<Button>();
         button.onClick.AddListener(action);
         var title=TextAt(bg.transform,label,0,0,218,46,23,primary ? Ink : White,TextAnchor.MiddleLeft);
-        button.targetGraphic=primary ? (Graphic)bg : title;
-        var colors=button.colors;
-        colors.highlightedColor=colors.selectedColor=primary ? new Color(.73f,.89f,1) : Mint;
-        button.colors=colors;
-        if(primary) TextAt(bg.transform,">",94,1,28,40,25,Ink);
+        button.targetGraphic=bg;
+        button.transition=Selectable.Transition.None;
+        button.navigation=new Navigation { mode=Navigation.Mode.None };
+        TextAt(bg.transform,">",94,1,28,40,25,Ink).gameObject.SetActive(primary);
+        int index=menuRows.Count;
+        menuRows.Add(button);
+        var hover=bg.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+        var enter=new UnityEngine.EventSystems.EventTrigger.Entry { eventID=UnityEngine.EventSystems.EventTriggerType.PointerEnter };
+        enter.callback.AddListener(_=>{ if(mode==Mode.Menu && bg.gameObject.activeInHierarchy) HighlightMenu(index); });
+        hover.triggers.Add(enter);
     }
 
     Text FloatingLabel(float x,float y,float width,int size,Color color)
