@@ -17,6 +17,7 @@ public sealed partial class FacilityGame
     void EnterHub(int fromSector=-1)
     {
         walkingHub=true;
+        cartViews.Clear();
         if(board!=null) { board.gameObject.SetActive(false); Destroy(board.gameObject); }
         board=new GameObject("Central substation").transform;
         sector=FacilitySector.Create(0);
@@ -59,7 +60,9 @@ public sealed partial class FacilityGame
     {
         if(status==null) return;
         int gate=HubGate();
-        status.text=gate<0 ? $"SECTORS RESTORED  {unlocked}/08" :
+        status.transform.parent.gameObject.SetActive(gate>=0);
+        status.text=gate<0 ? "" :
             $"{gate+1:00}  {FacilitySector.Names[gate]}   /   {(gate<=unlocked ? "E  ENTER" : "SEALED")}";
     }
 }
+

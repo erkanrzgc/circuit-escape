@@ -27,7 +27,7 @@ public sealed partial class FacilityGame
         TextAnchor align=TextAnchor.MiddleCenter)
     {
         var label=Box(parent,"Label",x,y,w,h).gameObject.AddComponent<Text>();
-        label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.font=Resources.Load<Font>(size>=25 ? "ChakraPetch-Bold" : "ChakraPetch-Medium");
         label.fontSize=size; label.color=color; label.alignment=align; label.text=value;
         label.raycastTarget=false;
         return label;
@@ -35,12 +35,13 @@ public sealed partial class FacilityGame
 
     void ButtonAt(Transform parent,string value,float x,float y,float width,UnityAction go,bool main=false,bool enabled=true)
     {
-        var image=ColorBox(parent,value,x,y,width,42,main ? Mint : new Color32(39,62,75,255));
+        var image=ColorBox(parent,value,x,y,width,42,main ? Mint : new Color32(23,44,57,255));
         image.raycastTarget=true;
         var button=image.gameObject.AddComponent<Button>();
         button.targetGraphic=image; button.interactable=enabled;
         var colors=button.colors;
-        colors.highlightedColor=new Color(.77f,.88f,.93f);
+        colors.highlightedColor=colors.selectedColor=new Color(1.35f,1.55f,1.55f);
+        colors.colorMultiplier=1f;
         button.colors=colors;
         button.onClick.AddListener(go);
         TextAt(image.transform,value,0,0,width-8,40,16,main ? Ink : White);
@@ -57,50 +58,47 @@ public sealed partial class FacilityGame
         var root=Box(canvas,"Current interface",0,0,0,0);
         Stretch(root); ui=root;
         status=null; mapPlayer=null; schemeView=null; objective=null;
+        if(mode==Mode.Menu)
+        {
+            var art=Box(ui,"Substation",0,0,0,0).gameObject.AddComponent<RawImage>();
+            art.texture=Resources.Load<Texture2D>("Substation");
+            art.raycastTarget=false;
+            var fit=art.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio=16f/9;
+            fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
+            TextAt(ui,"CIRCUIT",-265,192,500,124,98,White,TextAnchor.MiddleLeft);
+            TextAt(ui,"ESCAPE",-265,104,500,124,98,Mint,TextAnchor.MiddleLeft);
+            MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-25,
+                ()=>LoadSector(unlocked==8 ? 0 : unlocked,false),true);
+            MenuItem("Sectors",-83,OpenDirectory);
+            MenuItem("Audio",-135,()=>Settings(Mode.Menu));
+            MenuItem("Quit",-187,Application.Quit);
+            return;
+        }
         if(mode==Mode.Hub && walkingHub)
         {
-            var header=Edge("Substation status",true,78);
-            TextAt(header,"CENTRAL SUBSTATION  /  TRANSIT LEVEL",0,14,960,35,25,White);
-            status=TextAt(header,"",0,-21,1100,29,17,Mint);
-            var footer=Edge("Transit controls",false,64);
-            TextAt(footer,"WASD  MOVE      E  ENTER SECTOR      ESC  MAIN MENU",0,-10,1080,32,15,Dim);
-            ButtonAt(footer,"Sector directory",-470,14,190,()=>{walkingHub=false;Show(Mode.Hub);});
+            ButtonAt(ui,"Sectors",-543,303,136,OpenDirectory);
+            status=FloatingLabel(0,-287,520,19,Mint);
             UpdateHubLabel();
             return;
         }
         if(mode==Mode.Play)
         {
-            var header=Edge("Header",true,78);
-            TextAt(header,$"SECTOR {sector.Index+1:00}  /  {FacilitySector.Names[sector.Index].ToUpperInvariant()}",
-                -15,14,970,33,25,White);
-            status=TextAt(header,"",0,-20,1200,27,16,Mint);
-            var footer=Edge("Controls",false,64);
-            objective=TextAt(footer,TrainingHint(),0,13,1160,24,17,White);
-            TextAt(footer,"WASD  MOVE       E  INSPECT       TAB  CIRCUIT MAP       R  RESTART       ESC  PAUSE",
-                0,-14,1170,24,13,Dim);
+            status=FloatingLabel(-479,308,262,17,Mint);
+            objective=FloatingLabel(0,-305,780,17,White);
             UpdateHud();
             if(scan) DrawSchematic();
             return;
         }
-        var shade=ColorBox(ui,"Dim facility",0,0,0,0,new Color32(8,15,23,233));
+        var shade=ColorBox(ui,"Dim facility",0,0,0,0,new Color32(3,10,17,183));
         Stretch(shade.rectTransform);
-        var card=ColorBox(ui,"Control glass",0,0,mode==Mode.Menu ? 900 : 840,544,PanelColor).transform;
-        ColorBox(card,"Signal edge",0,270,mode==Mode.Menu ? 900 : 840,4,Mint);
-        TextAt(card,"PIXEL FORGE STUDIO   /   FACILITY OPERATIONS",0,236,780,30,15,Dim);
+        var card=ColorBox(ui,"Control glass",0,0,840,504,new Color32(6,19,29,247)).transform;
+        ColorBox(card,"Signal edge",0,250,54,4,Mint);
         switch(mode)
         {
-            case Mode.Menu:
-                Image portrait=ColorBox(card,"Maintenance unit",-244,-8,342,430,Color.white);
-                portrait.sprite=FacilityRobot.Portrait; portrait.preserveAspect=true;
-                TextAt(card,"CIRCUIT\nESCAPE",191,105,440,170,65,White,TextAnchor.MiddleLeft).fontStyle=FontStyle.Bold;
-                TextAt(card,"TRACE THE FAULT. RESTORE THE GRID.",191,8,440,38,17,Mint,TextAnchor.MiddleLeft);
-                ButtonAt(card,unlocked==0 ? "Enter facility" : "Continue operation",140,-59,332,()=>EnterHub(),true);
-                ButtonAt(card,"Audio settings",140,-113,332,()=>Settings(Mode.Menu));
-                ButtonAt(card,"Quit",140,-167,332,Application.Quit);
-                break;
             case Mode.Hub:
-                TextAt(card,"CENTRAL SUBSTATION",0,177,770,64,45,White);
-                TextAt(card,"Service corridors connect all eight sectors",0,130,740,30,20,Dim);
+                TextAt(card,"Sectors",0,177,770,64,45,White);
+                TextAt(card,$"{unlocked} / 8 complete",0,130,740,30,20,Dim);
                 for(int i=0;i<FacilitySector.Count;i++)
                 {
                     int index=i;
@@ -108,7 +106,8 @@ public sealed partial class FacilityGame
                     ButtonAt(card,$"{i+1:00}   {FacilitySector.Names[i]}   ·   {state}",i%2==0 ? -192 : 192,75-i/2*54,
                         360,()=>LoadSector(index),i==selected,i<=unlocked);
                 }
-                ButtonAt(card,"Walk substation",0,-185,320,()=>EnterHub());
+                ButtonAt(card,"Explore hub",-165,-173,300,()=>EnterHub());
+                ButtonAt(card,"Main menu",165,-173,300,()=>Show(Mode.Menu));
                 break;
             case Mode.Diagnostics:
                 TextAt(card,activePanel.Name.ToUpperInvariant(),0,163,780,65,38,White);
@@ -121,34 +120,54 @@ public sealed partial class FacilityGame
                 ButtonAt(card,"Close panel",0,-157,370,()=>Show(Mode.Play));
                 break;
             case Mode.Settings:
-                TextAt(card,"AUDIO SETTINGS",0,170,780,65,42,White);
+                TextAt(card,"Audio",0,170,780,65,42,White);
                 Volume(card,"Ambience","Ambience",.42f,74);
                 Volume(card,"Effects","Effects",.72f,-35);
                 ButtonAt(card,"Back",0,-157,330,()=>Show(settingsReturn),true);
                 break;
             default:
                 bool pause=mode==Mode.Pause, won=mode==Mode.Won;
-                TextAt(card,pause ? "OPERATION PAUSED" : won ? "FACILITY RESTORED" : "SIGNAL LOST",0,155,795,70,44,White);
+                TextAt(card,pause ? "Paused" : won ? "FACILITY RESTORED" : "SIGNAL LOST",0,155,795,70,44,White);
                 TextAt(card,won ? "Eight sectors restored. Evacuation confirmed." : pause ? FacilitySector.Names[sector.Index] : notice,
                     0,89,780,45,23,pause||won ? Mint : Amber);
                 if(pause)
                 {
+                    TextAt(card,"WASD   Move       E   Inspect       Tab   Map       R   Restart",0,52,760,28,16,Dim);
                     ButtonAt(card,"Resume",0,17,340,()=>Show(Mode.Play),true);
                     ButtonAt(card,"Restart sector",0,-38,340,()=>LoadSector(sector.Index));
                     ButtonAt(card,"Audio settings",0,-93,340,()=>Settings(Mode.Pause));
                 }
                 else if(!won) ButtonAt(card,"Retry sector",0,0,340,()=>LoadSector(sector.Index),true);
-                ButtonAt(card,"Central substation",0,-157,340,()=>EnterHub(sector.Index));
+                ButtonAt(card,"Hub",0,-157,340,()=>EnterHub(sector.Index));
                 break;
         }
     }
 
-    Transform Edge(string name,bool top,int height)
+    void OpenDirectory()
     {
-        var bar=ColorBox(ui,name,0,top ? -height/2f : height/2f,0,height,PanelColor).rectTransform;
-        bar.anchorMin=new Vector2(0,top ? 1 : 0);
-        bar.anchorMax=new Vector2(1,top ? 1 : 0);
-        return bar;
+        selected=Mathf.Min(unlocked,FacilitySector.Count-1);
+        walkingHub=false;
+        Show(Mode.Hub);
+    }
+
+    void MenuItem(string label,int y,UnityAction action,bool primary=false)
+    {
+        var bg=ColorBox(ui,label,-383,y,256,48,primary ? Mint : new Color(0,0,0,0));
+        bg.raycastTarget=true;
+        var button=bg.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(action);
+        var title=TextAt(bg.transform,label,0,0,218,46,23,primary ? Ink : White,TextAnchor.MiddleLeft);
+        button.targetGraphic=primary ? (Graphic)bg : title;
+        var colors=button.colors;
+        colors.highlightedColor=colors.selectedColor=primary ? new Color(.73f,.89f,1) : Mint;
+        button.colors=colors;
+        if(primary) TextAt(bg.transform,">",94,1,28,40,25,Ink);
+    }
+
+    Text FloatingLabel(float x,float y,float width,int size,Color color)
+    {
+        var plate=ColorBox(ui,"Prompt",x,y,width,42,new Color32(2,13,21,213));
+        return TextAt(plate.transform,"",0,0,width-14,40,size,color);
     }
 
     void Settings(Mode origin) { settingsReturn=origin; Show(Mode.Settings); }
@@ -172,11 +191,14 @@ public sealed partial class FacilityGame
     void UpdateHud()
     {
         if(status==null) return;
-        if(objective!=null) objective.text=TrainingHint();
-        string clock=alarm<0 ? "" : $"  ·  EVACUATE {Mathf.CeilToInt(alarm):00}s";
+        bool near=FindPanel();
+        objective.text=near ? $"[E]   {activePanel.Name}" : TrainingHint();
+        objective.transform.parent.gameObject.SetActive(!scan);
+        objective.transform.parent.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(
+            RectTransform.Axis.Horizontal,Mathf.Min(800,objective.preferredWidth+42));
         status.color=alarm>=0 && alarm<=5 ? Amber : Mint;
-        status.text=$"POWER CARTS  {DockCount()}/{sector.Sockets.Length}    /    AIRLOCK  {(power.Exit ? "OPEN" : "SEALED")}{clock}" +
-            (scan ? "    /    CIRCUIT TRACE" : "")+(FindPanel() ? $"    /    E  {activePanel.Name}" : "");
+        status.text=alarm>=0 ? $"Exit   {Mathf.CeilToInt(alarm):00}s" :
+            power.Exit ? "Exit open" : $"{sector.Index+1:00}      Carts   {DockCount()} / {sector.Sockets.Length}      [Tab]  Map";
         if(mapPlayer!=null)
         {
             float scale=Mathf.Min(306f/sector.Width,194f/sector.Height);
@@ -263,3 +285,4 @@ public sealed partial class FacilityGame
         TextAt(map,"LIVE GREEN   /   RETURN DOTTED   /   FEED OFF AMBER",0,-126,350,28,12,Dim);
     }
 }
+
