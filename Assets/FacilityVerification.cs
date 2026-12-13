@@ -55,17 +55,38 @@ public sealed partial class FacilityGame
 
     void ConnectLeads()
     {
-        PickLead(0,true);
-        DropLead((Array.IndexOf(station.Ports,0)+1)%4);
+        Vector2 ScreenPoint(float x,float y) =>
+            RectTransformUtility.WorldToScreenPoint(null,patch.TransformPoint(new Vector3(x,y,0)));
+        void Drag(int wire,float x,float y)
+        {
+            RepairControls(ScreenPoint(-138,Row(wire)),true,true,0,false);
+            Require(held==wire && dragging,"Failed to grab plug");
+            RepairControls(ScreenPoint(0,0),false,true,0,false);
+            Require(plugs[wire].anchoredPosition.sqrMagnitude<.1f,"Plug did not follow pointer");
+            RepairControls(ScreenPoint(x,y),false,false,0,false);
+        }
+        // Layout must be up to date for screen-space hit testing.
+        Canvas.ForceUpdateCanvases();
+        Drag(0,0,0);
+        Require(station.Linked==0 && held<0,"Blank drop accepted");
+        Drag(0,250,Row((Array.IndexOf(station.Ports,0)+1)%4));
         Require(station.Linked==0 && station.Startup<0,"Mismatched lead accepted");
         for(int i=0;i<4;i++)
         {
-            PickLead(i,i%2==0);
             int socket=Array.IndexOf(station.Ports,i);
-            DropLead(socket);
-            Require(station.Connected(i) && !station.Connect(i,socket),"Repeated lead accepted");
+            if(i%2==0) Drag(i,i==0 ? 203 : 370,Row(socket)+31);
+            else
+            {
+                RepairControls(Vector2.zero,false,false,0,true);
+                Require(held==i,"Keyboard selected wrong lead");
+                for(int n=0;n<4 && targetPort!=socket;n++)
+                    RepairControls(Vector2.zero,false,false,1,false);
+                RepairControls(Vector2.zero,false,false,0,true);
+            }
+            Require(station.Connected(i) && !station.Connect(i,socket),"Cable failed or duplicated");
             if(i<3) Require(mode==Mode.Repair && station.Startup<0,"Premature boot");
         }
+        Debug.Log("WIRING INPUT VERIFIED");
     }
 
     void CheckStation()
