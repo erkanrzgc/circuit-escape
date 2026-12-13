@@ -128,8 +128,8 @@ public sealed partial class FacilityGame
         instruction.color=mismatch>0 ? Amber : White;
         instruction.text=mismatch>0 ? "Wrong socket. Match the letter and colour." :
             hintTime>0 ? $"Connect {(char)('A'+cursor)} to socket {System.Array.IndexOf(station.Ports,cursor)+1} from the top." :
-            held<0 ? "Drag each plug to its letter   /   W or S to select, E to pick up" :
-            dragging ? "Release over the matching socket" : "W or S to choose a socket   /   E to connect";
+            held<0 ? "Drag to the same letter   /   W, S or arrows to select   /   E to pick up" :
+            dragging ? "Release over the matching socket" : "W, S or arrows to choose a socket   /   E to connect";
     }
 
     void PickLead(int i,bool withMouse)
@@ -169,8 +169,16 @@ public sealed partial class FacilityGame
             if(!training) hints--;
             hintTime=5;
         }
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(patch,Input.mousePosition,null,out var mouse);
-        if(Input.GetMouseButtonDown(0))
+        RepairControls(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButton(0),
+            Input.GetKeyDown(KeyCode.W)||Input.GetKeyDown(KeyCode.UpArrow) ? -1 :
+            Input.GetKeyDown(KeyCode.S)||Input.GetKeyDown(KeyCode.DownArrow) ? 1 : 0,
+            Input.GetKeyDown(KeyCode.E)||Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Return));
+    }
+
+    void RepairControls(Vector2 screen,bool pressed,bool down,int step,bool select)
+    {
+        if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(patch,screen,null,out var mouse)) return;
+        if(pressed)
             for(int i=0;i<4;i++)
                 if(mouse.x>=-355 && mouse.x<=-85 && Mathf.Abs(mouse.y-Row(i))<30) PickLead(i,true);
         if(dragging)
@@ -178,19 +186,17 @@ public sealed partial class FacilityGame
             targetPort=-1;
             for(int i=0;i<4;i++)
                 if(mouse.x>=202 && mouse.x<=371 && Mathf.Abs(mouse.y-Row(i))<=32) targetPort=i;
-            if(!Input.GetMouseButton(0)) DropLead(targetPort);
+            if(!down) DropLead(targetPort);
             mouse.x=Mathf.Clamp(mouse.x,-215,246); mouse.y=Mathf.Clamp(mouse.y,-140,140);
         }
         else
         {
-            int step=Input.GetKeyDown(KeyCode.W)||Input.GetKeyDown(KeyCode.UpArrow) ? -1 :
-                Input.GetKeyDown(KeyCode.S)||Input.GetKeyDown(KeyCode.DownArrow) ? 1 : 0;
             if(step!=0)
             {
                 if(held>=0) targetPort=(targetPort+step+4)%4;
                 else do { cursor=(cursor+step+4)%4; } while(station.Connected(cursor));
             }
-            if(Input.GetKeyDown(KeyCode.E)||Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Return))
+            if(select)
             {
                 if(held<0) PickLead(cursor,false);
                 else DropLead(targetPort);
