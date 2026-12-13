@@ -145,6 +145,8 @@ public sealed partial class FacilityGame
             motion=workPose=pulseTime=0;
             scan=false; movingCart=null; notice="";
             battery=100;
+            // The evacuation window only runs while the airlock is powered.
+            if(!ExitReady) alarm=-1;
             CreateBoard();
             Show(Mode.Play);
             Message("Checkpoint restored");

@@ -34,7 +34,8 @@ public sealed partial class FacilityGame
         return label;
     }
 
-    void ButtonAt(Transform parent,string value,float x,float y,float width,UnityAction go,bool main=false,bool enabled=true)
+    Image ButtonAt(Transform parent,string value,float x,float y,float width,UnityAction go,bool main=false,bool enabled=true,
+        TextAnchor align=TextAnchor.MiddleCenter)
     {
         var image=ColorBox(parent,value,x,y,width,42,main ? Mint : new Color32(23,44,57,255));
         image.raycastTarget=true;
@@ -45,7 +46,30 @@ public sealed partial class FacilityGame
         colors.colorMultiplier=1f;
         button.colors=colors;
         button.onClick.AddListener(go);
-        TextAt(image.transform,value,0,0,width-8,40,16,main ? Ink : White);
+        TextAt(image.transform,value,0,0,align==TextAnchor.MiddleCenter ? width-8 : width-28,40,16,main ? Ink : White,align);
+        return image;
+    }
+
+    void StarRow(Transform parent,float x,float y,float size,float gap,bool[] earnedStars)
+    {
+        for(int i=0;i<earnedStars.Length;i++)
+            ColorBox(parent,"Star",x+(i-(earnedStars.Length-1)*.5f)*gap,y,size,size,Color.white).sprite=
+                FacilityArt.Get(earnedStars[i] ? "star-on" : "star");
+    }
+
+    bool[] BestStars(int chapter) => new[]{
+        (wallet.clears&(1<<chapter))!=0, (wallet.independent&(1<<chapter))!=0, (wallet.perfect&(1<<chapter))!=0 };
+
+    void DrawClearBanner()
+    {
+        var plate=ColorBox(ui,"Chapter result",0,250,430,136,new Color32(2,13,21,226)).transform;
+        ColorBox(plate,"Signal edge",0,66,54,4,Mint);
+        TextAt(plate,$"CHAPTER {lastClear+1:00} CLEARED",0,42,410,30,20,White);
+        StarRow(plate,0,8,30,112,clearResult);
+        string[] tags={"Clear","No hints","No failures"};
+        for(int i=0;i<tags.Length;i++)
+            TextAt(plate,tags[i],(i-1)*112,-18,110,22,13,clearResult[i] ? Mint : Dim);
+        if(earned>0) TextAt(plate,$"+{earned} energy credits",0,-46,410,24,16,Amber);
     }
 
     static void Stretch(RectTransform rect)
@@ -97,7 +121,8 @@ public sealed partial class FacilityGame
         {
             ButtonAt(ui,"Chapters",-543,303,136,OpenDirectory);
             ButtonAt(ui,$"Upgrades   {wallet.credits} CR",493,303,228,()=>Show(Mode.Shop));
-            if(earned>0) FloatingLabel(0,303,294,19,Amber).text=$"+{earned} energy credits";
+            if(lastClear>=0) DrawClearBanner();
+            else if(earned>0) FloatingLabel(0,303,294,19,Amber).text=$"+{earned} energy credits";
             status=FloatingLabel(0,-287,520,19,Mint);
             UpdateHubLabel();
             return;
@@ -136,13 +161,16 @@ public sealed partial class FacilityGame
                 break;
             case Mode.Hub:
                 TextAt(card,"Chapters",0,177,770,64,45,White);
-                TextAt(card,$"{unlocked} / 8 complete",0,130,740,30,20,Dim);
+                TextAt(card,$"{unlocked} / 8 complete      {wallet.TotalStars()} / {FacilitySector.Count*3} stars",0,130,740,30,20,Dim);
                 for(int i=0;i<FacilitySector.Count;i++)
                 {
                     int index=i;
-                    string state=i<unlocked ? "OPEN" : i==unlocked ? "NEXT" : "SEALED";
-                    ButtonAt(card,$"{i+1:00}   {FacilitySector.Names[i]}   ·   {state}",i%2==0 ? -192 : 192,75-i/2*54,
-                        360,()=>{ if(index==0) StartStory(true); else LoadSector(index,false); },i==selected,i<=unlocked);
+                    bool cleared=(wallet.clears&(1<<i))!=0;
+                    string state=cleared ? "" : i<unlocked ? "   ·   OPEN" : i==unlocked ? "   ·   NEXT" : "   ·   SEALED";
+                    var row=ButtonAt(card,$"{i+1:00}   {FacilitySector.Names[i]}{state}",i%2==0 ? -192 : 192,75-i/2*54,
+                        360,()=>{ if(index==0) StartStory(true); else LoadSector(index,false); },i==selected,i<=unlocked,
+                        TextAnchor.MiddleLeft);
+                    if(cleared) StarRow(row.transform,142,0,17,19,BestStars(i));
                 }
                 ButtonAt(card,"Explore hub",-165,-173,300,()=>EnterHub());
                 ButtonAt(card,"Main menu",165,-173,300,()=>Show(Mode.Menu));
@@ -173,6 +201,7 @@ public sealed partial class FacilityGame
                 TextAt(card,pause ? "Paused" : won ? "FACILITY RESTORED" : "SIGNAL LOST",0,155,795,70,44,White);
                 TextAt(card,won ? "Power restored. Evacuation confirmed." : pause ? (training ? "Training Facility" : $"Chapter {sector.Index+1:00}   /   {FacilitySector.Names[sector.Index]}") : notice,
                     0,89,780,45,23,pause||won ? Mint : Amber);
+                if(won) TextAt(card,$"{wallet.TotalStars()} / {FacilitySector.Count*3} stars",0,40,780,34,21,Amber);
                 if(pause)
                 {
                     TextAt(card,"WASD / Arrow keys   Move      Shift   Sprint      E   Inspect      Tab   Map      R   Restart",0,52,760,28,16,Dim);
@@ -182,9 +211,9 @@ public sealed partial class FacilityGame
                     });
                     ButtonAt(card,"Audio settings",0,-93,340,()=>Settings(Mode.Pause));
                 }
-                else if(!won) ButtonAt(card,expired || station==null ? "Restart chapter" : savedCarts==null ? "Retry from entry" : "Restore checkpoint",0,0,340,Recover,true);
+                else if(!won) ButtonAt(card,(expired || station==null ? "Restart chapter" : savedCarts==null ? "Retry from entry" : "Restore checkpoint")+"   /   R",0,0,340,Recover,true);
                 if(training) ButtonAt(card,"Main menu",0,-157,340,()=>{training=false; Show(Mode.Menu);});
-                else ButtonAt(card,"Hub",0,-157,340,()=>EnterHub(sector.Index));
+                else ButtonAt(card,pause ? "Hub" : won ? "Hub   /   Enter" : "Hub   /   Esc",0,-157,340,()=>EnterHub(sector.Index),won);
                 break;
         }
     }

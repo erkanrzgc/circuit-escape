@@ -18,6 +18,7 @@ public sealed partial class FacilityGame
     {
         if(!wallet.certified) { StartTraining(); return; }
         walkingHub=true;
+        if(fromSector<0) lastClear=-1;
         cartViews.Clear();
         if(board!=null) { board.gameObject.SetActive(false); Destroy(board.gameObject); }
         board=new GameObject("Central substation").transform;

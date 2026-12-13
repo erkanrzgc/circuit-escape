@@ -87,6 +87,19 @@ public sealed class EnergyWallet
         credits+=amount;
         return amount;
     }
+    // Stars are the best result so far: cleared, cleared without hints, cleared without failing.
+    public int Stars(int sector)
+    {
+        int bit=1<<sector, count=0;
+        foreach(int flags in new[]{clears,independent,perfect}) if((flags&bit)!=0) count++;
+        return count;
+    }
+    public int TotalStars()
+    {
+        int total=0;
+        for(int i=0;i<FacilitySector.Count;i++) total+=Stars(i);
+        return total;
+    }
     public int Clear(int sector,bool noHints,bool noDeaths)
     {
         int result=Award(ref clears,sector,100);

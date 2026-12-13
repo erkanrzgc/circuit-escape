@@ -31,6 +31,12 @@ public static class FacilityArt
                 canvas.Line(55,62,73,62,7,Amber);
                 canvas.Line(73,62,59,80,7,Amber);
                 break;
+            case "star":
+            case "star-on":
+                canvas.Star(64,66,58,24,Void);
+                canvas.Star(64,66,48,19,online ? Amber : Hex(0x3a4b57));
+                if(online) canvas.Star(58,58,18,8,Hex(0xffd99a));
+                break;
             case "practice":
                 canvas.Box(0,0,128,128,Hex(0x637b88));
                 canvas.Gradient(2,2,126,126,5,Hex(0xc5d6da),Hex(0x8fa8b3));
@@ -549,6 +555,39 @@ public static class FacilityArt
                 for (int x = Min(left); x < Max(right); x++)
                     Put(x, y, c, Clamp(Math.Min(x + 1 - left, right - x)));
             }
+        }
+
+        // Five-pointed star, point up, filled with 4x4 supersampling.
+        public void Star(float cx, float cy, float outer, float inner, Color32 c)
+        {
+            var xs = new float[10];
+            var ys = new float[10];
+            for (int i = 0; i < 10; i++)
+            {
+                double angle = -Math.PI / 2 + i * Math.PI / 5;
+                float r = i % 2 == 0 ? outer : inner;
+                xs[i] = cx + r * (float)Math.Cos(angle);
+                ys[i] = cy + r * (float)Math.Sin(angle);
+            }
+            for (int y = Min(cy - outer); y < Max(cy + outer); y++)
+            for (int x = Min(cx - outer); x < Max(cx + outer); x++)
+            {
+                int hits = 0;
+                for (int sy = 0; sy < 4; sy++)
+                for (int sx = 0; sx < 4; sx++)
+                    if (Inside(xs, ys, x + (sx + .5f) / 4, y + (sy + .5f) / 4)) hits++;
+                Put(x, y, c, hits / 16f);
+            }
+        }
+
+        static bool Inside(float[] xs, float[] ys, float px, float py)
+        {
+            bool inside = false;
+            for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+                if ((ys[i] > py) != (ys[j] > py) &&
+                    px < (xs[j] - xs[i]) * (py - ys[i]) / (ys[j] - ys[i]) + xs[i])
+                    inside = !inside;
+            return inside;
         }
 
         public void Shadow(float cx, float cy, float rx, float ry)

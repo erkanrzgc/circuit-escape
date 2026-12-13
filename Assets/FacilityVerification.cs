@@ -95,6 +95,7 @@ public sealed partial class FacilityGame
         for(int i=0;i<3;i++)
             if(station.Needed(i)) Require(WalkTo(station.Locations[i]),"Unreachable spare part");
         Require(station.Complete && WalkTo(station.Console+Vector2Int.up) && NearStation,"Console access failed");
+        Debug.Log($"ROUTE {sector.Index+1} entry to console via parts {stepCount} steps");
         Show(Mode.Repair);
         ConnectLeads();
         Require(mode==Mode.Play && station.Startup==StationCircuit.BootSeconds,"Circuit did not connect");
@@ -130,8 +131,11 @@ public sealed partial class FacilityGame
     void SolveSector(int index)
     {
         LoadSector(index,false);
+        stepCount=0;
         Require(!power.Exit,"Exit started powered");
         if(index>0) CheckStation();
+        stepCount=0;
+        if(index>0) Debug.Log($"ROUTE {index+1} limit {StationCircuit.Limits[index]}s");
         foreach(var cart in sector.Carts)
         {
             Require(WalkTo(cart+Vector2Int.left),"No access to power cart");
@@ -176,6 +180,25 @@ public sealed partial class FacilityGame
         Require(WalkTo(sector.Exit),"No route to powered airlock");
         UpdateHud();
         Require(mode==(index==7 ? Mode.Won : Mode.Hub),"Exit did not complete sector");
+        Require(lastClear==index && clearResult[0] && wallet.Stars(index)>=1,"Chapter stars not recorded");
+        Debug.Log($"ROUTE {index+1} pad to airlock {stepCount} steps");
+    }
+
+    void CheckEvacuationCheckpoint()
+    {
+        LoadSector(7,false);
+        charged=true;
+        savedCarts=new HashSet<Vector2Int>(carts);
+        savedGates=Array.ConvertAll(sector.Panels,p=>power.Active(p.Gate));
+        alarm=20; battery=.01f;
+        RunClock(.1f);
+        Require(mode==Mode.Failed && !expired,"Evacuation checkpoint setup failed");
+        Recover();
+        Require(mode==Mode.Play && !ExitReady && alarm<0,"Evacuation alarm survived an unpowered checkpoint");
+        var ledger=new EnergyWallet();
+        Require(ledger.Stars(3)==0 && ledger.Clear(3,false,true)==125 && ledger.Stars(3)==2 &&
+            ledger.Clear(3,true,false)==50 && ledger.Stars(3)==3 && ledger.TotalStars()==3,"Star ledger incorrect");
+        Debug.Log("STARS AND EVACUATION CHECKPOINT VERIFIED");
     }
 
     static void Require(bool condition,string reason)
@@ -274,8 +297,17 @@ public sealed partial class FacilityGame
         yield return new WaitForSecondsRealtime(5.9f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"intro-robot.png"));
         yield return new WaitForSecondsRealtime(4.1f);
-        Require(mode==Mode.Play && sector.Index==0 && board==introBoard && player==sector.Entry &&
-            cameraView.orthographicSize==playSize,"Intro handoff failed");
+        // Frame hitches on a busy machine can delay the 11 s intro slightly; wait for the handoff itself.
+        float handoffLimit=Time.realtimeSinceStartup+5;
+        while(mode==Mode.Story && Time.realtimeSinceStartup<handoffLimit) yield return null;
+        if(!(mode==Mode.Play && sector.Index==0 && board==introBoard && player==sector.Entry &&
+            cameraView.orthographicSize==playSize))
+        {
+            Debug.LogError($"Intro handoff failed: mode={mode} story={storyTime:0.00}s sector={sector.Index} " +
+                $"sameBoard={board==introBoard} entry={player==sector.Entry} size={cameraView.orthographicSize}/{playSize}");
+            Application.Quit(1);
+            yield break;
+        }
         StartStory();
         FinishStory();
         Require(mode==Mode.Play && cameraView.transform.position==playCamera,"Intro skip failed");
@@ -371,6 +403,7 @@ public sealed partial class FacilityGame
                 Require(Step(Vector2Int.right) && mode==Mode.Failed,"Live floor should fail");
                 LoadSector(5,false);
                 Require(player==sector.Entry && carts.SetEquals(sector.Carts) && !power.Hazard,"Sector reset failed");
+                CheckEvacuationCheckpoint();
                 LoadSector(7,false);
                 alarm=.4f;
                 Show(Mode.Pause);
@@ -397,6 +430,18 @@ public sealed partial class FacilityGame
         }
         ScreenCapture.CaptureScreenshot(Path.Combine(path,slice ? "facility-hub.png" : "facility-victory.png"));
         yield return new WaitForSecondsRealtime(.5f);
+        if(!slice)
+        {
+            lastClear=6; clearResult=new[]{true,false,true}; earned=150;
+            EnterHub(6);
+            yield return new WaitForSecondsRealtime(.6f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(path,"chapter-clear.png"));
+            yield return new WaitForSecondsRealtime(.45f);
+            OpenDirectory();
+            yield return new WaitForSecondsRealtime(.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(path,"chapter-stars.png"));
+            yield return new WaitForSecondsRealtime(.45f);
+        }
         Application.Quit();
     }
 }

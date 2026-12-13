@@ -20,6 +20,8 @@ public sealed partial class FacilityGame : MonoBehaviour
     SpriteRenderer movingCart;
     FacilityRobot robot;
     FacilitySector.Panel activePanel;
+    int lastClear=-1, stepCount;
+    bool[] clearResult=new bool[3];
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void StartGame() => new GameObject("Circuit Escape / Facility").AddComponent<FacilityGame>();
@@ -52,6 +54,16 @@ public sealed partial class FacilityGame : MonoBehaviour
         {
             RepairInput();
             return;
+        }
+        if(mode==Mode.Won)
+        {
+            if(Confirmed() || Input.GetKeyDown(KeyCode.Escape)) EnterHub(sector.Index);
+            return;
+        }
+        if(mode==Mode.Failed && !training)
+        {
+            if(Confirmed()) { Recover(); return; }
+            if(Input.GetKeyDown(KeyCode.Escape)) { EnterHub(sector.Index); return; }
         }
         if(Input.GetKeyDown(KeyCode.Escape))
         {
@@ -120,6 +132,9 @@ public sealed partial class FacilityGame : MonoBehaviour
         UpdateHud();
     }
 
+    static bool Confirmed() =>
+        Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.E);
+
     bool FindPanel()
     {
         int distance=2;
@@ -176,7 +191,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         if(restoreProgress && index==0 && index<unlocked) power.RestoreCompleted(carts);
         StartRun();
         scan=false; motion=0; workPose=0; alarm=-1; movingCart=null;
-        notice="";
+        notice=""; lastClear=-1; earned=0;
         CreateBoard();
         Show(Mode.Play);
     }
@@ -239,6 +254,8 @@ public sealed partial class FacilityGame : MonoBehaviour
         {
             unlocked=Mathf.Max(unlocked,sector.Index+1);
             earned=wallet.Clear(sector.Index,hints==HintLimit,!died);
+            lastClear=sector.Index;
+            clearResult=new[]{true,hints==HintLimit,!died};
             SaveWallet();
             PlaySound("clear");
             if(sector.Index==FacilitySector.Count-1) Show(Mode.Won);
@@ -254,6 +271,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         moveDuration=pushing ? PushTime : StepTime/(Sprint ? 1.55f : 1f)/(wallet.Has(2) ? 1.1f : 1f);
         if(!training && mode==Mode.Play && Sprint && station!=null && !pushing) battery-=.18f;
         motion=moveDuration;
+        stepCount++;
         leftFoot=!leftFoot;
         contactPlayed=false;
     }
