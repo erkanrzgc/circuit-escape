@@ -39,7 +39,8 @@ public sealed partial class FacilityGame
         var scale=hud.GetComponent<CanvasScaler>();
         scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scale.referenceResolution=new Vector2(1280,720);
-        scale.matchWidthOrHeight=.5f;
+        // Expand keeps the whole 1280x720 layout on screen on 4:3 and 16:10 projectors instead of cropping the edges.
+        scale.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         canvas=hud.transform;
         if(EventSystem.current==null) new GameObject("Input system",typeof(EventSystem),typeof(StandaloneInputModule));
         line=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),
