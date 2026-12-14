@@ -113,6 +113,8 @@ nav .nav-cta:hover { color: var(--ink); background: #9ffbe9; }
 .frame { margin: 0; position: relative; border: 1px solid #2a4556; background: var(--panel); padding: 6px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
 .frame::after { content: ""; position: absolute; top: -1px; left: 24px; width: 54px; height: 3px; background: var(--mint); }
 .frame img { width: 100%; }
+.trailer-frame { max-width: 1100px; }
+.trailer-frame video { display: block; width: 100%; height: auto; background: #05080a; }
 figcaption { color: var(--dim); font-size: .85rem; padding: .6rem .2rem .1rem; }
 
 .story-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2rem, 4vw, 4rem); align-items: center; }

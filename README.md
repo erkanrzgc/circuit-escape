@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://erkanrzgc.github.io/circuit-escape/"><b>Website</b></a> ·
+  <a href="https://erkanrzgc.github.io/circuit-escape/#trailer"><b>Trailer</b></a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#project-structure">Project structure</a> ·
   <a href="#team">Team</a>
@@ -21,6 +22,15 @@
   <img alt="Platform Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-31a694">
   <img alt="Language C#" src="https://img.shields.io/badge/language-C%23-ffb75d">
   <img alt="Course YAM415" src="https://img.shields.io/badge/course-YAM415%20Game%20Programming-6ff6dc">
+</p>
+
+## Trailer
+
+<p align="center">
+  <a href="https://erkanrzgc.github.io/circuit-escape/#trailer">
+    <img src="docs/assets/img/trailer-preview.gif" alt="Circuit Escape trailer preview. Click to watch the full trailer with sound." width="80%">
+  </a><br>
+  <sub>▶ <a href="https://erkanrzgc.github.io/circuit-escape/#trailer">Watch the full trailer with sound</a> · <a href="docs/assets/video/circuit-escape-trailer.mp4">download MP4</a></sub>
 </p>
 
 <p align="center">
@@ -137,6 +147,7 @@ CircuitEscape/
 
 - **Fonts:** Chakra Petch, SIL Open Font License (`Assets/Resources/OFL.txt`).
 - **Menu key art** (`Substation.png`): AI-generated.
+- **Trailer:** cut from footage of the Windows build. The voice-over (narrator and facility announcer) is AI-generated with Higgsfield, Seed Audio 1.0.
 - **In-game sprites:** drawn procedurally by `FacilityArt.cs`.
 - **Code:** written with AI assistance (Codex, Claude Code). Every commit that contains AI-generated code carries an `AI-assisted: <tool>` line. All AI use is declared in Appendix E of the Game Document, as the YAM415 guidelines require.
 
