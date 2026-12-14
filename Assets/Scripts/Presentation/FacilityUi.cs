@@ -192,8 +192,8 @@ public sealed partial class FacilityGame
                 break;
             case Mode.Settings:
                 TextAt(card,"Audio",0,170,780,65,42,White);
-                Volume(card,"Ambience","Ambience",.42f,74);
-                Volume(card,"Effects","Effects",.72f,-35);
+                Volume(card,"Ambience","Ambience",DefaultAmbience,74);
+                Volume(card,"Effects","Effects",DefaultEffects,-35);
                 ButtonAt(card,"Back",0,-157,330,()=>Show(settingsReturn),true);
                 break;
             default:

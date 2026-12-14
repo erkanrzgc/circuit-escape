@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public sealed partial class FacilityGame
 {
+    // Volumes start at full so the game is loud enough on classroom speakers; players lower them in Audio settings.
+    const float DefaultAmbience=1f, DefaultEffects=1f;
     static readonly Color Ink=new Color32(8,15,23,255), PanelColor=new Color32(17,29,40,255),
         Mint=new Color32(111,246,220,255), White=new Color32(234,244,247,255),
         Dim=new Color32(147,173,189,255), Amber=new Color32(255,183,93,255);
@@ -56,7 +58,7 @@ public sealed partial class FacilityGame
         areaAmbience[2]=Resources.Load<AudioClip>("Audio/ambience-containment");
         hum.clip=areaAmbience[0];
         machineHum.clip=Resources.Load<AudioClip>("Audio/machine");
-        hum.volume=PlayerPrefs.GetFloat("Ambience",.42f);
+        hum.volume=PlayerPrefs.GetFloat("Ambience",DefaultAmbience);
         if(hum.clip!=null) hum.Play();
         if(machineHum.clip!=null) machineHum.Play();
     }
@@ -64,7 +66,7 @@ public sealed partial class FacilityGame
     void PlaySound(string name)
     {
         if(effects.TryGetValue(name,out var clip) && clip!=null)
-            fx.PlayOneShot(clip,PlayerPrefs.GetFloat("Effects",.72f));
+            fx.PlayOneShot(clip,PlayerPrefs.GetFloat("Effects",DefaultEffects));
     }
 
     static Vector3 At(Vector2Int cell) => new Vector3(cell.x,-cell.y,0);
@@ -289,7 +291,7 @@ public sealed partial class FacilityGame
             ambienceTransition=0;
         }
         ambienceTransition=Mathf.Min(1,ambienceTransition+Time.unscaledDeltaTime/.65f);
-        float ceiling=PlayerPrefs.GetFloat("Ambience",.42f)*.75f;
+        float ceiling=PlayerPrefs.GetFloat("Ambience",DefaultAmbience)*.75f;
         hum.volume=ceiling*ambienceTransition;
         previousHum.volume=ceiling*(1-ambienceTransition);
         if(ambienceTransition==1 && previousHum.isPlaying) previousHum.Stop();
