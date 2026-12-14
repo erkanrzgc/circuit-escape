@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Escape · Pixel Forge Studio</title>
+<meta name="description" content="Circuit Escape is a 2D top-down electrical puzzle game made with Unity. Guide maintenance robot C-07 through a dead substation, repair circuits and escape.">
+<link rel="icon" type="image/png" href="assets/img/studio-logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><img class="brand-logo" src="assets/img/studio-logo.png" alt="Pixel Forge Studio" width="58" height="34"><span class="brand-dot"></span>Circuit Escape</a>
+  <nav aria-label="Main navigation">
+    <a href="#story">Story</a>
+    <a href="#play">Gameplay</a>
+    <a href="#chapters">Chapters</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#team">Team</a>
+    <a class="nav-cta" href="#download">Download</a>
+    <a class="gh-link" href="https://github.com/erkanrzgc/circuit-escape" aria-label="Circuit Escape on GitHub" title="Circuit Escape on GitHub">
+      <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-art" src="assets/img/substation.jpg" alt="Maintenance robot C-07 holding a glowing power cable in a flooded substation" width="1920" height="1080">
+    <div class="hero-shade"></div>
+    <div class="hero-copy">
+      <p class="presents"><img src="assets/img/studio-logo.png" alt="Pixel Forge Studio" width="120" height="70"><span>presents</span></p>
+      <p class="eyebrow"><span class="led led-amber"></span>Grid offline · 02:17 · Night shift</p>
+      <h1 id="hero-title"><span>Circuit</span><span class="mint">Escape</span></h1>
+      <p class="lede">One maintenance robot. One dead substation. Eight chapters of live wiring between you and the airlock.</p>
+      <div class="hero-actions">
+        <a class="btn btn-main" href="#download">Download for Windows</a>
+        <a class="btn" href="#play">See how it plays</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>Chapters</dt><dd>8</dd></div>
+        <div><dt>Training steps</dt><dd>12</dd></div>
+        <div><dt>Stars to earn</dt><dd>24</dd></div>
+      </dl>
+    </div>
+    <p class="art-credit">Key art · AI-generated</p>
+  </section>
+
+  <section id="story" class="band story" aria-labelledby="story-title">
+    <div class="section-tag"><span>01</span>Story</div>
+    <div class="story-grid">
+      <div>
+        <h2 id="story-title">The last crew had already gone home.</h2>
+        <p>Then the grid failed and every exit sealed. Deep inside the plant, maintenance unit <strong>C-07</strong> powers up on its reserve cell with a single order: restore power and find a way out.</p>
+        <p>There is no combat and no shortcut. Every door and charger runs on real circuit rules. Feed and return, isolators, fuses, relays and live test floors. Read the wiring, make it safe, then make it work.</p>
+      </div>
+      <figure class="frame">
+        <img src="assets/img/intro.jpg" alt="Intro cinematic: C-07 wakes up next to a power cart" loading="lazy" width="1600" height="900">
+        <figcaption>Opening cinematic · “One maintenance robot woke up.”</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="play" class="band" aria-labelledby="play-title">
+    <div class="section-tag"><span>02</span>Gameplay</div>
+    <h2 id="play-title">Think like an electrician. Move like you are running out of battery.</h2>
+
+    <article class="feature">
+      <figure class="frame"><img src="assets/img/schematic.jpg" alt="Circuit map overlay showing live feed and dotted return routes" loading="lazy" width="1600" height="900"></figure>
+      <div class="feature-copy">
+        <p class="kicker">Read the circuit</p>
+        <h3>Tab opens the live schematic</h3>
+        <p>Green is live, amber is an open feed, dotted blue is the return path. At each service panel C-07 can take a voltage or a continuity reading. You find the fault by measuring, not by guessing.</p>
+      </div>
+    </article>
+
+    <article class="feature flip">
+      <figure class="frame"><img src="assets/img/wiring.jpg" alt="Charger wiring panel with four coloured leads A to D" loading="lazy" width="1600" height="900"></figure>
+      <div class="feature-copy">
+        <p class="kicker">Patch the charger</p>
+        <h3>Four leads, shuffled sockets</h3>
+        <p>Collect the spare cable, fuse or control board, then rebuild the charger at its striped panel. Drag each lead to its matching letter with the mouse, or use the keyboard. The socket order changes on every attempt, so you can't learn it by heart.</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <figure class="frame"><img src="assets/img/charging.jpg" alt="C-07 charging on a lightning pad with arcs of energy" loading="lazy" width="1600" height="900"></figure>
+      <div class="feature-copy">
+        <p class="kicker">Manage power</p>
+        <h3>About 180 seconds on a full cell</h3>
+        <p>Sprinting and heavy pushes drain the battery faster, and the chapter clock never stops. The lightning pad recharges C-07 and saves a checkpoint, and it also has to be online before the exit will open.</p>
+      </div>
+    </article>
+
+    <article class="feature flip">
+      <figure class="frame"><img src="assets/img/pulse-grid.jpg" alt="Pulse grid glowing red across the corridor" loading="lazy" width="1600" height="900"></figure>
+      <div class="feature-copy">
+        <p class="kicker">Time the hazards</p>
+        <h3>Red means stop</h3>
+        <p>From Chapter 04, timed pulse grids cut across the corridor. They turn amber while arming and red when live. Later chapters add a live test floor that you must isolate without cutting power to the airlock.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="band training" aria-labelledby="training-title">
+    <div class="section-tag"><span>03</span>Training Facility</div>
+    <div class="training-grid">
+      <div>
+        <h2 id="training-title">Learn every rule before the clock starts.</h2>
+        <p>New profiles begin in a safe, untimed practice hall. Twelve short steps teach the whole toolkit, and nothing here can hurt C-07. Graduates receive 100 energy credits for the upgrade station.</p>
+      </div>
+      <ol class="steps">
+        <li>Move</li><li>Sprint</li><li>Push the cart</li><li>Throw the switch</li>
+        <li>Recharge at 15%</li><li>Collect a cable</li><li>Patch the charger</li><li>Boot the station</li>
+        <li>Cross the grid</li><li>Open the map</li><li>Ask for a hint</li><li>Exit</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="chapters" class="band" aria-labelledby="chapters-title">
+    <div class="section-tag"><span>04</span>Chapters</div>
+    <h2 id="chapters-title">Eight rooms. Eight faults.</h2>
+    <div class="breaker" role="table" aria-label="Chapter list">
+      <div class="breaker-row head" role="row">
+        <span role="columnheader">No.</span><span role="columnheader">Chapter</span>
+        <span role="columnheader">Fault to clear</span><span role="columnheader">Parts</span><span role="columnheader">Time</span>
+      </div>
+      <div class="breaker-row" role="row"><span role="cell">01</span><span role="cell">Intake and Diagnostics</span><span role="cell">Dock the cart, isolate the supply, repair the open return</span><span role="cell">None</span><span role="cell">Untimed</span></div>
+      <div class="breaker-row" role="row"><span role="cell">02</span><span role="cell">Return Gallery</span><span role="cell">Trace the return conductor through junction J2</span><span role="cell">Cable</span><span role="cell">6:00</span></div>
+      <div class="breaker-row" role="row"><span role="cell">03</span><span role="cell">Protection Bay</span><span role="cell">Cut the feed before reseating fuse F1</span><span role="cell">Fuse</span><span role="cell">5:00</span></div>
+      <div class="breaker-row" role="row"><span role="cell">04</span><span role="cell">Interlock Lab</span><span role="cell">Energise the relay coil from its own control switch</span><span role="cell">Board</span><span role="cell">5:00</span></div>
+      <div class="breaker-row" role="row"><span role="cell">05</span><span role="cell">Twin Feed Hall</span><span role="cell">Two carts, two independent branches</span><span role="cell">Cable, fuse</span><span role="cell">4:00</span></div>
+      <div class="breaker-row" role="row"><span role="cell">06</span><span role="cell">Isolation Floor</span><span role="cell">Isolate the live floor and keep the exit powered</span><span role="cell">Cable, board</span><span role="cell">4:00</span></div>
+      <div class="breaker-row" role="row"><span role="cell">07</span><span role="cell">Transfer Station</span><span role="cell">Open the damaged feeder, close the alternate route</span><span role="cell">Fuse, board</span><span role="cell">3:30</span></div>
+      <div class="breaker-row" role="row"><span role="cell">08</span><span role="cell">Main Airlock</span><span role="cell">Restore both plants, then beat the 35 s evacuation alarm</span><span role="cell">All three</span><span role="cell">3:00</span></div>
+    </div>
+
+    <div class="rewards">
+      <div class="reward-card">
+        <p class="kicker">Three stars per chapter</p>
+        <p class="stars" aria-label="Three stars"><span>★</span><span>★</span><span>★</span></p>
+        <p>One star for clearing the chapter, one for clearing it without hints and one for clearing it without a single failure. Your best result is kept.</p>
+      </div>
+      <div class="reward-card">
+        <p class="kicker">Upgrade station</p>
+        <ul class="shop">
+          <li>Fast charge <b>100</b></li><li>Battery capacity <b>150</b></li><li>Drive motor <b>200</b></li>
+          <li>Hint module <b>50</b></li><li>Surge shield <b>75</b></li><li>Amber chassis <b>100</b></li><li>Work light <b>150</b></li>
+        </ul>
+        <p class="note">Earn energy credits by clearing chapters, repairing stations and finding hidden tokens. No real money involved.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band controls" aria-labelledby="controls-title">
+    <div class="section-tag"><span>05</span>Controls</div>
+    <h2 id="controls-title">Keyboard first. Mouse when wiring.</h2>
+    <dl class="keys">
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move (arrow keys work too)</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Sprint</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Interact, inspect panels</dd></div>
+      <div><dt><kbd>Tab</kbd></dt><dd>Circuit map and parts</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>Hint (3 per chapter)</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Restart or recover</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Work light (upgrade)</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Pause, leave panel</dd></div>
+    </dl>
+  </section>
+
+  <section id="gallery" class="band" aria-labelledby="gallery-title">
+    <div class="section-tag"><span>06</span>Gallery</div>
+    <h2 id="gallery-title">Straight from the build.</h2>
+    <p class="note">All screenshots are captured from the Windows build. Every in-game sprite is drawn by the game's own code.</p>
+    <div class="gallery">
+      <figure class="g-wide"><img src="assets/img/intake.jpg" alt="Chapter 01 intake room with the power cart and service panels" loading="lazy" width="1600" height="900"><figcaption>Chapter 01 · Intake</figcaption></figure>
+      <figure><img src="assets/img/diagnostics.jpg" alt="Diagnostics panel showing a continuity reading" loading="lazy" width="1600" height="900"><figcaption>Continuity test</figcaption></figure>
+      <figure><img src="assets/img/training.jpg" alt="Training Facility practice hall" loading="lazy" width="1600" height="900"><figcaption>Training Facility</figcaption></figure>
+      <figure><img src="assets/img/chapter-clear.jpg" alt="Chapter cleared banner with stars in the hub" loading="lazy" width="1600" height="900"><figcaption>Chapter result</figcaption></figure>
+      <figure><img src="assets/img/chapters.jpg" alt="Chapter select screen with star ratings" loading="lazy" width="1600" height="900"><figcaption>Chapter select</figcaption></figure>
+      <figure class="g-wide"><img src="assets/img/charger.jpg" alt="Offline charging station waiting for repair" loading="lazy" width="1600" height="900"><figcaption>Offline charger</figcaption></figure>
+      <figure><img src="assets/img/upgrades.jpg" alt="Upgrade station with seven upgrades" loading="lazy" width="1600" height="900"><figcaption>Upgrade station</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="team" class="band team" aria-labelledby="team-title">
+    <div class="section-tag"><span>07</span>Team</div>
+    <div class="team-grid">
+      <img src="assets/img/studio-logo.png" alt="Pixel Forge Studio logo" width="320" height="320" loading="lazy">
+      <div>
+        <h2 id="team-title">Pixel Forge Studio</h2>
+        <p>Group GX · YAM415 Game Programming · Istanbul Sabahattin Zaim University · Fall 2026</p>
+        <ul class="members">
+          <li>Erkan RISNGITS</li>
+          <li>Adrian CUERVO GARCIA</li>
+          <li>Muhammet Arif ERGİN</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="band download" aria-labelledby="download-title">
+    <div class="section-tag"><span>08</span>Download</div>
+    <h2 id="download-title">Play it on Windows.</h2>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <p class="kicker">Windows 64-bit build</p>
+        <p>The full game is on the project disc in <code>GameBuild/</code>. Unzip it and run <code>Circuit Escape.exe</code>. No install and no internet needed.</p>
+      </div>
+      <div class="dl-card">
+        <p class="kicker">Source code</p>
+        <p>The Unity 6 project (6000.0.84f1) and its full version history are on GitHub.</p>
+        <a class="gh-link gh-big" href="https://github.com/erkanrzgc/circuit-escape" aria-label="Circuit Escape on GitHub" title="Circuit Escape on GitHub">
+          <svg viewBox="0 0 16 16" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <img class="footer-logo" src="assets/img/studio-logo.png" alt="Pixel Forge Studio" width="140" height="82" loading="lazy">
+  <p>Circuit Escape © 2026 Pixel Forge Studio. Made with Unity for YAM415 Game Programming.</p>
+  <p>Fonts: Chakra Petch, SIL Open Font License (<a href="assets/fonts/OFL.txt">OFL.txt</a>). Key art: AI-generated. Game code written with AI assistance (Codex, Claude Code), as declared in the Game Document.</p>
+</footer>
+</body>
+</html>
