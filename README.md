@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/erkanrzgc/circuit-escape/releases/latest/download/CircuitEscape-Setup.exe"><b>Download for Windows</b></a> ·
   <a href="https://erkanrzgc.github.io/circuit-escape/"><b>Website</b></a> ·
   <a href="https://erkanrzgc.github.io/circuit-escape/#trailer"><b>Trailer</b></a> ·
   <a href="#getting-started">Getting started</a> ·
@@ -83,7 +84,12 @@ At 02:17 the grid fails and every exit of the plant seals. The only unit still r
 
 ## Getting started
 
-**Play.** Run `Circuit Escape.exe` from the Windows x64 build (`GameBuild/` on the project disc). No installation or internet connection is needed.
+**Play.** Download the latest Windows x64 release:
+
+- [**CircuitEscape-Setup.exe**](https://github.com/erkanrzgc/circuit-escape/releases/latest/download/CircuitEscape-Setup.exe): installs for the current user (no admin rights), adds a Start menu entry and an optional desktop shortcut. Uninstall from Windows Settings.
+- [**CircuitEscape-Windows-x64.zip**](https://github.com/erkanrzgc/circuit-escape/releases/latest/download/CircuitEscape-Windows-x64.zip): portable build. Unzip and run `Circuit Escape.exe`.
+
+The files are not code-signed, so Windows SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**. SHA-256 checksums are listed on the [releases page](https://github.com/erkanrzgc/circuit-escape/releases). On the project disc the same build is in `GameBuild/`. No internet connection is needed to play.
 
 **Open the project.**
 
@@ -97,6 +103,12 @@ At 02:17 the grid fails and every exit of the plant seals. The only unit still r
 $env:CIRCUIT_OUTPUT = 'Build/Presentation'
 & 'C:\Program Files\Unity\Hub\Editor\6000.0.84f1\Editor\Unity.exe' -batchmode -nographics -quit `
   -projectPath "$PWD" -executeMethod CircuitEscapeBuild.BuildWindows -logFile build.log
+```
+
+**Package the installer** with [Inno Setup 6](https://jrsoftware.org/isinfo.php) after building to `Build/Presentation`. The script writes `CircuitEscape-Setup.exe` to `../tmp/release/`:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.0 Installer\CircuitEscape.iss
 ```
 
 **Run the automated verification** against the built player:
@@ -135,6 +147,7 @@ CircuitEscape/
 │   └── Resources/         audio, Chakra Petch fonts (OFL), menu key art
 ├── Documentation/         report draft and figures
 ├── docs/                  promotional website (GitHub Pages)
+├── Installer/             Inno Setup script for the Windows installer
 ├── Packages/
 └── ProjectSettings/
 ```
