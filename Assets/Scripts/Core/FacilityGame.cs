@@ -29,8 +29,10 @@ public sealed partial class FacilityGame : MonoBehaviour
 
     void Awake()
     {
-        checking=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-facility-verify")>=0;
-        wallet=checking ? new EnergyWallet() : EnergyWallet.Load();
+        var args=System.Environment.GetCommandLineArgs();
+        checking=System.Array.IndexOf(args,"-facility-verify")>=0;
+        demo=System.Array.IndexOf(args,"-facility-demo")>=0;
+        wallet=checking || demo ? new EnergyWallet() : EnergyWallet.Load();
         unlocked=Mathf.Clamp(wallet.unlocked,0,FacilitySector.Count);
         CreatePresentation();
         OpenProfile();
@@ -52,7 +54,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         else RunClock(Time.unscaledDeltaTime);
         if(mode==Mode.Repair)
         {
-            RepairInput();
+            if(!demo) RepairInput();
             return;
         }
         if(mode==Mode.Won)

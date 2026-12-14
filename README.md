@@ -98,6 +98,15 @@ $env:CIRCUIT_OUTPUT = 'Build/Presentation'
 
 The run plays the training, solves all eight chapters through the real input and solver paths, checks saving, checkpoints, the wiring panel and the star ledger, and writes screenshots to `verify-1280/`. A passing log contains `FACILITY VERIFIED 1280x720` and `FACILITY RECOVERY VERIFIED`. The verification uses its own in-memory profile and never touches the player's save.
 
+**Run the autoplay demo** used for the gameplay video:
+
+```powershell
+& '.\Build\Presentation\Circuit Escape.exe' -popupwindow -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 `
+  -facility-demo demo-audio.wav -logFile demo.log
+```
+
+The demo plays the menu, the training, the shop, the intro and all eight chapters at a human pace, dragging each cable on the wiring panel. A corner label marks the footage as an autoplay run. It opens on an eight-second black frame, then writes the game's own audio from that moment to `demo-audio.wav`, so a screen recording can be lined up with the sound. Like the verification, it uses an in-memory profile and never writes the player's save.
+
 ## Project structure
 
 ```text
@@ -110,6 +119,7 @@ CircuitEscape/
 │   │   ├── Gameplay/      battery and checkpoints, repair panel, patch lead mesh
 │   │   ├── Economy/       EnergyWallet save file, rewards, upgrade shop
 │   │   ├── Presentation/  view, HUD and menus, procedural art, robot, lighting
+│   │   ├── Demo/          autoplay demo and in-game audio recorder for the gameplay video
 │   │   └── Verification/  automated player verification and logic checks
 │   ├── Editor/            CircuitEscapeBuild (Windows x64 build), audio generation script
 │   └── Resources/         audio, Chakra Petch fonts (OFL), menu key art

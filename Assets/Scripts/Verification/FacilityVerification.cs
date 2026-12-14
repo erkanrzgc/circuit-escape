@@ -12,6 +12,8 @@ public sealed partial class FacilityGame
         int flag=Array.IndexOf(args,"-facility-verify");
         if(flag>=0 && flag+1<args.Length)
             StartCoroutine(VerifyFacility(args[flag+1],Array.IndexOf(args,"-facility-slice")>=0));
+        int demoFlag=Array.IndexOf(args,"-facility-demo");
+        if(demoFlag>=0 && demoFlag+1<args.Length) StartCoroutine(RunDemo(args[demoFlag+1]));
     }
 
     bool WalkTo(Vector2Int destination)

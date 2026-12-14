@@ -33,6 +33,7 @@ public sealed partial class FacilityGame
         cameraView.backgroundColor=Ink;
         cameraView.clearFlags=CameraClearFlags.SolidColor;
         cam.AddComponent<AudioListener>();
+        if(demo) demoAudio=cam.AddComponent<DemoAudioRecorder>();
         var hud=new GameObject("Facility interface",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
         hud.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
         var scale=hud.GetComponent<CanvasScaler>();
