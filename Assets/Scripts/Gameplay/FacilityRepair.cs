@@ -45,7 +45,7 @@ public sealed partial class FacilityGame
         if(battery<20) return "Low battery   /   Return to the lightning pad";
         if(power.Hazard) return "Live floor   /   Isolate the hazard";
         if(ExitReady) return "Exit open";
-        return "";
+        return NextStep();
     }
 
     static readonly Color[] Jackets={

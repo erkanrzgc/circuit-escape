@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Chapter guidance: the intro card that names the chapter goal when a chapter opens.
+// Chapter guidance: the intro card, the always-on next step and the gold target marker.
 public sealed partial class FacilityGame
 {
     const float IntroSeconds=5;
@@ -19,6 +19,14 @@ public sealed partial class FacilityGame
         introCard=plate.gameObject.AddComponent<CanvasGroup>();
         introCard.blocksRaycasts=false;
         UpdateChapterIntro();
+    }
+
+    // After charging, the bottom prompt keeps naming the goal; the exact panel order stays behind [H].
+    string NextStep()
+    {
+        string help=hints>0 ? "     [H] Hint" : "     [Tab] Map";
+        if(DockCount()<sector.Sockets.Length) return "Push the amber cart onto its marked socket"+help;
+        return FacilitySector.Briefs[sector.Index]+help;
     }
 
     void UpdateChapterIntro()
