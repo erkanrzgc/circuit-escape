@@ -164,14 +164,17 @@ public sealed partial class FacilityGame
         if(lesson==0 && player==Goal() || lesson==1 && sprint && player==Goal() ||
             lesson==2 && DockCount()==1 || lesson==8 && player.x>16) NextLesson();
         else if(lesson==5 && station.Collect(player)>=0) { loot[0].enabled=false; NextLesson(); }
-        else if(lesson==11 && player==sector.Exit)
-        {
-            training=false;
-            graduation=!wallet.certified;
-            earned=wallet.Graduate();
-            SaveWallet();
-            PlaySound("clear");
-            Show(Mode.Shop);
-        }
+        else if(lesson==11 && player==sector.Exit) FinishTraining();
+    }
+
+    // Shared by the exit door and the pause menu's "Skip training": both certify the profile and open the shop.
+    void FinishTraining()
+    {
+        training=false;
+        graduation=!wallet.certified;
+        earned=wallet.Graduate();
+        SaveWallet();
+        PlaySound("clear");
+        Show(Mode.Shop);
     }
 }
