@@ -85,6 +85,7 @@ public sealed partial class FacilityGame
     {
         status=FloatingLabel(-470,308,277,17,Mint);
         status.text=$"C-07     /     TRAINING    {lesson+1:00}  of  12";
+        if(!wallet.certified) FloatingLabel(-508.5f,262,200,14,Dim).text="Esc   /   Skip training";
         taskLabel=FloatingLabel(0,-301,750,19,White);
         guide=Box(ui,"Target",0,0,36,30);
         for(int i=0;i<2;i++)

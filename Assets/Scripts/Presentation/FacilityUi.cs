@@ -212,7 +212,12 @@ public sealed partial class FacilityGame
                     ButtonAt(card,"Audio settings",0,-93,340,()=>Settings(Mode.Pause));
                 }
                 else if(!won) ButtonAt(card,(expired || station==null ? "Restart chapter" : savedCarts==null ? "Retry from entry" : "Restore checkpoint")+"   /   R",0,0,340,Recover,true);
-                if(training) ButtonAt(card,"Main menu",0,-157,340,()=>{training=false; Show(Mode.Menu);});
+                if(pause && training && !wallet.certified)
+                {
+                    ButtonAt(card,"Skip training",0,-148,340,FinishTraining);
+                    ButtonAt(card,"Main menu",0,-203,340,()=>{training=false; Show(Mode.Menu);});
+                }
+                else if(training) ButtonAt(card,"Main menu",0,-157,340,()=>{training=false; Show(Mode.Menu);});
                 else ButtonAt(card,pause ? "Hub" : won ? "Hub   /   Enter" : "Hub   /   Esc",0,-157,340,()=>EnterHub(sector.Index),won);
                 break;
         }
