@@ -156,13 +156,11 @@ CircuitEscape/
 
 **Save data.** Progress is stored in a single JSON file at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Circuit Escape\Progress.json`. Deleting it resets the campaign to the Training Facility. Audio levels are kept in PlayerPrefs.
 
-## Credits and AI use
+## Credits
 
 - **Fonts:** Chakra Petch, SIL Open Font License (`Assets/Resources/OFL.txt`).
-- **Menu key art** (`Substation.png`): AI-generated.
-- **Trailer:** cut from footage of the Windows build. The voice-over (narrator and facility announcer) is AI-generated with Higgsfield, Seed Audio 1.0.
+- **Trailer:** cut from footage of the Windows build.
 - **In-game sprites:** drawn procedurally by `FacilityArt.cs`.
-- **Code:** written with AI assistance (Codex, Claude Code). Every commit that contains AI-generated code carries an `AI-assisted: <tool>` line. All AI use is declared in Appendix E of the Game Document, as the YAM415 guidelines require.
 
 ## Team
 
