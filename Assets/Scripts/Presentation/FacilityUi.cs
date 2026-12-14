@@ -130,7 +130,7 @@ public sealed partial class FacilityGame
         if(mode==Mode.Play)
         {
             if(training) { TrainingHud(); return; }
-            status=FloatingLabel(-479,308,262,17,Mint);
+            status=FloatingLabel(-455,308,310,17,Mint);
             objective=FloatingLabel(0,-305,780,17,White);
             DrawEnergy();
             if(scan) FloatingLabel(464,250,255,17,Amber).text=$"{wallet.credits} energy credits";
@@ -310,7 +310,7 @@ public sealed partial class FacilityGame
             RectTransform.Axis.Horizontal,Mathf.Min(800,objective.preferredWidth+42));
         status.color=alarm>=0 && alarm<=5 ? Amber : Mint;
         status.text=alarm>=0 ? $"Exit   {Mathf.CeilToInt(alarm):00}s" :
-            ExitReady ? "Exit open" : $"{sector.Index+1:00}    Carts {DockCount()}/{sector.Sockets.Length}    [H] {hints}    [Tab]";
+            ExitReady ? "Exit open" : $"{sector.Index+1:00}    Carts {DockCount()}/{sector.Sockets.Length}    Hints {hints}    Tab  Map";
         if(mapPlayer!=null)
         {
             float scale=Mathf.Min(306f/sector.Width,194f/sector.Height);
