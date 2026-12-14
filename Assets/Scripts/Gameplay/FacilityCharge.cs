@@ -169,7 +169,7 @@ public sealed partial class FacilityGame
     void RunClock(float dt)
     {
         if(mode!=Mode.Play && mode!=Mode.Repair && mode!=Mode.Diagnostics) return;
-        flashTime-=dt; hintTime-=dt; shieldTime-=dt;
+        flashTime-=dt; hintTime-=dt; shieldTime-=dt; introTime-=dt;
         if(power.Hazard && System.Array.IndexOf(sector.Hazards,player)>=0 && ElectricHit("Live test floor")) return;
         if(station==null) return;
         float previous=remaining;

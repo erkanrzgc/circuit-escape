@@ -82,7 +82,7 @@ public sealed partial class FacilityGame
         if(ui!=null) { ui.gameObject.SetActive(false); Destroy(ui.gameObject); }
         var root=Box(canvas,"Current interface",0,0,0,0);
         Stretch(root); ui=root;
-        status=null; mapPlayer=null; schemeView=null; objective=null;
+        status=null; mapPlayer=null; schemeView=null; objective=null; introCard=null;
         UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents=mode!=Mode.Menu;
         menuRows.Clear();
         if(mode==Mode.Menu)
@@ -132,6 +132,7 @@ public sealed partial class FacilityGame
             if(training) { TrainingHud(); return; }
             status=FloatingLabel(-455,308,310,17,Mint);
             objective=FloatingLabel(0,-305,780,17,White);
+            DrawChapterIntro();
             DrawEnergy();
             if(scan) FloatingLabel(464,250,255,17,Amber).text=$"{wallet.credits} energy credits";
             if(station!=null && scan)
@@ -304,6 +305,7 @@ public sealed partial class FacilityGame
     {
         if(mode!=Mode.Play || status==null || objective==null) return;
         bool near=FindPanel();
+        UpdateChapterIntro();
         objective.text=ServicePrompt(near);
         objective.transform.parent.gameObject.SetActive(!scan && objective.text.Length>0);
         objective.transform.parent.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(

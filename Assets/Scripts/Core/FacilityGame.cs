@@ -204,6 +204,7 @@ public sealed partial class FacilityGame : MonoBehaviour
         StartRun();
         scan=false; motion=0; workPose=0; alarm=-1; movingCart=null;
         notice=""; lastClear=-1; earned=0;
+        introTime=IntroSeconds;
         CreateBoard();
         Show(Mode.Play);
     }
