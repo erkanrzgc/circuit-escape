@@ -216,6 +216,7 @@ public sealed partial class FacilityGame
             for(int i=0;i<count;i++) TrainStep(dir,true);
         }
         Require(training && lesson==0 && !wallet.certified,"Training gate bypass");
+        CheckTrainingSkip();
         Walk(right);
         TrainStep(right,false);
         Require(player.x==3,"Sprint not required");
@@ -252,6 +253,22 @@ public sealed partial class FacilityGame
         Debug.Log("TRAINING AND CREDITS VERIFIED");
     }
 
+    // Presses the pause menu's Skip training button on a throwaway profile, then restarts the real lesson run.
+    void CheckTrainingSkip()
+    {
+        var profile=wallet;
+        wallet=new EnergyWallet();
+        Show(Mode.Pause);
+        var skip=GameObject.Find("Skip training")?.GetComponent<UnityEngine.UI.Button>();
+        Require(skip!=null,"Skip training button missing");
+        skip.onClick.Invoke();
+        Require(mode==Mode.Shop && !training && wallet.certified && wallet.credits==100,"Training skip failed");
+        wallet=profile;
+        StartTraining();
+        Require(training && lesson==0 && mode==Mode.Play && !wallet.certified,"Training restart after skip failed");
+        Debug.Log("TRAINING SKIP VERIFIED");
+    }
+
     IEnumerator VerifyFacility(string path,bool slice)
     {
         Directory.CreateDirectory(path);
@@ -273,6 +290,11 @@ public sealed partial class FacilityGame
         yield return new WaitForSecondsRealtime(.7f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"training.png"));
         yield return new WaitForSecondsRealtime(.45f);
+        Show(Mode.Pause);
+        yield return new WaitForSecondsRealtime(.3f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(path,"training-pause.png"));
+        yield return new WaitForSecondsRealtime(.45f);
+        Show(Mode.Play);
         try
         {
             CheckGraduation();
