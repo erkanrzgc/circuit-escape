@@ -8,7 +8,7 @@ public static class CircuitEscapeBuild
 {
     public static void BuildWindows()
     {
-        const string scenePath = "Assets/CircuitEscape.unity";
+        const string scenePath = "Assets/Scenes/CircuitEscape.unity";
         if (!File.Exists(scenePath))
             EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene), scenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };

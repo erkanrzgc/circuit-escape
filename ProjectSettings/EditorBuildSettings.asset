@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/CircuitEscape.unity
+    path: Assets/Scenes/CircuitEscape.unity
     guid: ea6d3d08410545543893b9111495ac57
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
