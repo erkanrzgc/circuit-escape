@@ -45,7 +45,7 @@ At 02:17 the grid fails and every exit of the plant seals. The only unit still r
 
 ## Features
 
-- **Training Facility.** A mandatory, untimed 12-step tutorial that teaches every mechanic. C-07 can't fail here.
+- **Training Facility.** An untimed 12-step tutorial that teaches every mechanic. C-07 can't fail here. A new profile starts here; press `Esc` and choose **Skip training** to jump straight to the shop and Chapter 01.
 - **Eight chapters.** Each one has its own fault, layout and time limit, from an untimed intake room to a 35-second evacuation in the Main Airlock.
 - **Real circuit logic.** Feed and return paths, isolators, fuses, relays, transfer feeders and live test floors are solved by a small network solver (`CircuitNetwork`).
 - **Diagnostics.** The Tab schematic shows live, open and return conductors. Service panels give voltage and continuity readings.
