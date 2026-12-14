@@ -130,12 +130,22 @@ public sealed partial class FacilityGame
         }
     }
 
+    // Every chapter opens with its goal card, a target on the nearest part and a non-empty next step.
+    void CheckGuidance()
+    {
+        Require(introTime>0 && introCard!=null && introCard.gameObject.activeSelf,"Chapter intro card missing");
+        if(station!=null) Require(NearestPart().HasValue && ChapterGoal()==NearestPart(),"Target marker not on a part");
+        Require(NextStep().Length>0,"Next step prompt empty");
+    }
+
     void SolveSector(int index)
     {
         LoadSector(index,false);
         stepCount=0;
         Require(!power.Exit,"Exit started powered");
+        CheckGuidance();
         if(index>0) CheckStation();
+        if(index>0 && !ExitReady) Require(ServicePrompt(false).Length>0,"Prompt went blank after charging");
         stepCount=0;
         if(index>0) Debug.Log($"ROUTE {index+1} limit {StationCircuit.Limits[index]}s");
         foreach(var cart in sector.Carts)
