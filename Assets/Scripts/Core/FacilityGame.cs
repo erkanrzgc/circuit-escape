@@ -34,8 +34,18 @@ public sealed partial class FacilityGame : MonoBehaviour
         demo=System.Array.IndexOf(args,"-facility-demo")>=0;
         wallet=checking || demo ? new EnergyWallet() : EnergyWallet.Load();
         unlocked=Mathf.Clamp(wallet.unlocked,0,FacilitySector.Count);
+        OpenFullScreen(args);
         CreatePresentation();
         OpenProfile();
+    }
+
+    // Unity remembers the last window size, so one windowed run would open every later launch in a small window.
+    // A normal launch always starts full screen at the desktop resolution; -screen-* arguments and test runs keep theirs.
+    void OpenFullScreen(string[] args)
+    {
+        if(checking || demo || System.Array.Exists(args,a=>a.StartsWith("-screen-"))) return;
+        var desktop=Screen.currentResolution;
+        Screen.SetResolution(desktop.width,desktop.height,FullScreenMode.FullScreenWindow);
     }
 
     void OpenProfile()
