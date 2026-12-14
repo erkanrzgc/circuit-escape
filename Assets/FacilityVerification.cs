@@ -432,6 +432,19 @@ public sealed partial class FacilityGame
         yield return new WaitForSecondsRealtime(.5f);
         if(!slice)
         {
+            LoadSector(3,false);
+            pulseTime=0;
+            if(!WalkTo(new Vector2Int(sector.Width-11,sector.Height/2)) || gridGlow.Count!=3)
+            {
+                Debug.LogError("Pulse grid glow missing");
+                Application.Quit(1);
+                yield break;
+            }
+            pulseTime=3.7f;
+            UpdateServiceArt();
+            yield return new WaitForSecondsRealtime(.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(path,"pulse-grid.png"));
+            yield return new WaitForSecondsRealtime(.45f);
             lastClear=6; clearResult=new[]{true,false,true}; earned=150;
             EnterHub(6);
             yield return new WaitForSecondsRealtime(.6f);

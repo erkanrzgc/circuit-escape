@@ -40,6 +40,7 @@ public sealed partial class FacilityGame
     SpriteRenderer padView, consoleView, padHalo;
     readonly SpriteRenderer[] loot=new SpriteRenderer[3];
     readonly List<SpriteRenderer> gridTrap=new List<SpriteRenderer>();
+    readonly List<SpriteRenderer> gridGlow=new List<SpriteRenderer>();
     HashSet<Vector2Int> savedCarts;
     bool[] savedGates;
     bool ExitReady => training ? lesson>=11 : power.Exit && (station==null || charged);
@@ -64,6 +65,7 @@ public sealed partial class FacilityGame
     void SpawnService()
     {
         gridTrap.Clear();
+        gridGlow.Clear();
         if(station==null) return;
         padView=Tile(station.Ready ? "charger-on" : "charger",station.Pad,1);
         padHalo=LightAt(station.Pad,3,Mint);
@@ -81,7 +83,11 @@ public sealed partial class FacilityGame
             if(station.Needed(i)) loot[i]=Tile(StationCircuit.Parts[i],station.Locations[i],2);
         if(sector.Index>=3)
             for(int y=-1;y<=1;y++)
-                gridTrap.Add(Tile("hazard",new Vector2Int(sector.Width-9,sector.Height/2+y),2));
+            {
+                var cell=new Vector2Int(sector.Width-9,sector.Height/2+y);
+                gridTrap.Add(Tile("hazard",cell,2));
+                gridGlow.Add(LightAt(cell,2.6f,Color.clear));
+            }
         UpdateServiceArt();
     }
 
@@ -97,6 +103,11 @@ public sealed partial class FacilityGame
             tile.sprite=FacilityArt.Get(PulseLive ? "hazard-on" : "hazard",sector.Theme);
             tile.color=pulseTime>=2.4f && !PulseLive ? Color.Lerp(Amber,Color.white,.5f+.5f*Mathf.Cos(pulseTime*21)) : Color.white;
         }
+        // Floor glow reads the grid state from a distance: red live, flickering amber arming, faint green safe.
+        for(int i=0;i<gridGlow.Count;i++)
+            gridGlow[i].color=PulseLive ? new Color(1,.24f,.16f,.30f+.12f*wave) :
+                pulseTime>=2.4f ? new Color(1,.62f,.2f,.10f+.16f*(.5f+.5f*Mathf.Cos(pulseTime*21))) :
+                new Color(.2f,.84f,.57f,.08f);
     }
 
     void Message(string text) { flash=text; flashTime=2; }
