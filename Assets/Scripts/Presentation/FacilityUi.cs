@@ -133,6 +133,7 @@ public sealed partial class FacilityGame
             status=FloatingLabel(-455,308,310,17,Mint);
             objective=FloatingLabel(0,-305,780,17,White);
             DrawChapterIntro();
+            guide=CreateGuide();
             DrawEnergy();
             if(scan) FloatingLabel(464,250,255,17,Amber).text=$"{wallet.credits} energy credits";
             if(station!=null && scan)
@@ -306,6 +307,7 @@ public sealed partial class FacilityGame
         if(mode!=Mode.Play || status==null || objective==null) return;
         bool near=FindPanel();
         UpdateChapterIntro();
+        UpdateChapterGuide();
         objective.text=ServicePrompt(near);
         objective.transform.parent.gameObject.SetActive(!scan && objective.text.Length>0);
         objective.transform.parent.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(

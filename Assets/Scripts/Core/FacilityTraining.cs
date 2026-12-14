@@ -87,13 +87,7 @@ public sealed partial class FacilityGame
         status.text=$"C-07     /     TRAINING    {lesson+1:00}  of  12";
         if(!wallet.certified) FloatingLabel(-508.5f,262,200,14,Dim).text="Esc   /   Skip training";
         taskLabel=FloatingLabel(0,-301,750,19,White);
-        guide=Box(ui,"Target",0,0,36,30);
-        for(int i=0;i<2;i++)
-        {
-            var arm=ColorBox(guide,"Arrow",i==0 ? -7 : 7,0,23,8,Amber);
-            arm.rectTransform.localRotation=Quaternion.Euler(0,0,i==0 ? -40 : 40);
-            arm.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(1,-2);
-        }
+        guide=CreateGuide();
         DrawEnergy();
         if(scan) DrawSchematic();
         Guide();
@@ -105,10 +99,7 @@ public sealed partial class FacilityGame
             lesson==2 && player.x==6 ? "Keep pushing   /   D or Right Arrow" :
             lesson==8 && PulseLive ? "Red grid   /   Wait for the lights to go dark" : Lessons[lesson];
         guide.gameObject.SetActive(!scan && lesson!=10);
-        var p=cameraView.WorldToViewportPoint(At(Goal()));
-        var size=((RectTransform)ui).rect.size;
-        guide.anchoredPosition=new Vector2(Mathf.Clamp((p.x-.5f)*size.x,40-size.x/2,size.x/2-40),
-            (p.y-.5f)*size.y+62+6*Mathf.Sin(Time.unscaledTime*5));
+        PlaceGuide(Goal());
     }
 
     void TrainingClock(float dt)
