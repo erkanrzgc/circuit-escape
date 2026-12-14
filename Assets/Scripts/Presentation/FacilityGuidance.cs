@@ -4,7 +4,7 @@ using UnityEngine.UI;
 // Chapter guidance: the intro card, the always-on next step and the gold target marker.
 public sealed partial class FacilityGame
 {
-    const float IntroSeconds=5;
+    const float IntroSeconds=5, GuideMargin=105;
     float introTime;
     CanvasGroup introCard;
 
@@ -46,8 +46,11 @@ public sealed partial class FacilityGame
     {
         var p=cameraView.WorldToViewportPoint(At(cell));
         var size=((RectTransform)ui).rect.size;
+        // Stay between the top HUD row and the bottom prompt; an off-screen target above flips the chevron up.
+        float y=(p.y-.5f)*size.y+62, top=size.y/2-GuideMargin;
+        guide.localRotation=Quaternion.Euler(0,0,y>top ? 180 : 0);
         guide.anchoredPosition=new Vector2(Mathf.Clamp((p.x-.5f)*size.x,40-size.x/2,size.x/2-40),
-            Mathf.Clamp((p.y-.5f)*size.y+62,60-size.y/2,size.y/2-60)+6*Mathf.Sin(Time.unscaledTime*5));
+            Mathf.Clamp(y,GuideMargin-size.y/2,top)+6*Mathf.Sin(Time.unscaledTime*5));
     }
 
     void UpdateChapterGuide()
