@@ -29,9 +29,16 @@
 
 <p align="center">
   <a href="https://erkanrzgc.github.io/circuit-escape/#trailer">
-    <img src="docs/assets/img/trailer-preview.gif" alt="Circuit Escape trailer preview. Click to watch the full trailer with sound." width="80%">
+    <img src="docs/assets/img/story-trailer-preview.gif" alt="Circuit Escape story trailer preview. Click to watch the full trailer with sound." width="80%">
   </a><br>
-  <sub>▶ <a href="https://erkanrzgc.github.io/circuit-escape/#trailer">Watch the full trailer with sound</a> · <a href="docs/assets/video/circuit-escape-trailer.mp4">download MP4</a></sub>
+  <sub>▶ <a href="https://erkanrzgc.github.io/circuit-escape/#trailer">Watch the story trailer with sound</a> · <a href="docs/assets/video/circuit-escape-story-trailer.mp4">download MP4</a></sub>
+</p>
+
+<p align="center">
+  <a href="https://erkanrzgc.github.io/circuit-escape/#trailer">
+    <img src="docs/assets/img/trailer-preview.gif" alt="Circuit Escape gameplay trailer preview." width="60%">
+  </a><br>
+  <sub>Gameplay trailer · <a href="docs/assets/video/circuit-escape-trailer.mp4">download MP4</a></sub>
 </p>
 
 <p align="center">
@@ -159,7 +166,7 @@ CircuitEscape/
 ## Credits
 
 - **Fonts:** Chakra Petch, SIL Open Font License (`Assets/Resources/OFL.txt`).
-- **Trailer:** cut from footage of the Windows build.
+- **Trailers:** the gameplay trailer is cut from footage of the Windows build. The story trailer uses illustrations and voice-over made with Higgsfield, an original synthesised score and gameplay shots from the build.
 - **In-game sprites:** drawn procedurally by `FacilityArt.cs`.
 
 ## Team
