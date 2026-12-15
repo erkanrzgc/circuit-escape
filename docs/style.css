@@ -102,7 +102,6 @@ nav .nav-cta:hover { color: var(--ink); background: #9ffbe9; }
 .hero-stats div { border-left: 2px solid var(--mint-deep); padding-left: .8rem; }
 .hero-stats dt { color: var(--dim); font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; }
 .hero-stats dd { margin: 0; font-size: 2rem; font-weight: 700; color: var(--white); }
-.art-credit { position: absolute; right: 1rem; bottom: .6rem; margin: 0; font-size: .72rem; color: rgba(234, 244, 247, .55); }
 
 /* Sections: a feed line runs down the left edge like a cable between panels. */
 .band { position: relative; width: var(--wrap); margin: 0 auto; padding: clamp(4rem, 3rem + 5vw, 8rem) 0 clamp(2rem, 1rem + 3vw, 4rem) 3.2rem; }
