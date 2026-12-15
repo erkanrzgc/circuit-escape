@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Autoplay demo (-facility-demo audio.wav): plays the menu, training, intro and all eight
 /// chapters at a human-like pace for the gameplay video. Uses an in-memory profile and
-/// never writes the player's save. A corner label marks the footage as an autoplay run.
+/// never writes the player's save.
 /// </summary>
 public sealed partial class FacilityGame
 {
@@ -31,9 +31,6 @@ public sealed partial class FacilityGame
         // A black frame marks the sync point: audio starts exactly when it disappears.
         var black = ColorBox(overlay, "Sync black", 0, 0, 0, 0, Color.black);
         Stretch(black.rectTransform);
-        var tag = TextAt(overlay, "Autoplay demo", 0, 0, 200, 24, 13, new Color(.92f, .96f, .97f, .55f), TextAnchor.MiddleRight);
-        tag.rectTransform.anchorMin = tag.rectTransform.anchorMax = new Vector2(1, 0);
-        tag.rectTransform.anchoredPosition = new Vector2(-112, 18);
 
         training = false;
         Show(Mode.Menu);
