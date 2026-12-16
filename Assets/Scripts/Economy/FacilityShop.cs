@@ -32,13 +32,14 @@ public sealed partial class FacilityGame
             bool available=!wallet.Has(i) && wallet.credits>=price;
             ButtonAt(card,wallet.Has(i) ? "Owned" : $"Buy   {price}",281,y,157,()=>Purchase(id),available,available);
         }
-        ButtonAt(card,graduation ? "Start mission" : "Main menu",0,-205,294,LeaveShop,true);
+        ButtonAt(card,"Main menu",0,-205,294,LeaveShop,true);
     }
 
     void LeaveShop()
     {
-        if(graduation) StartStory();
-        else Show(Mode.Menu);
+        // After graduation the player returns to the menu, where Play is now unlocked.
+        graduation=false;
+        Show(Mode.Menu);
     }
 
     void Purchase(int i)

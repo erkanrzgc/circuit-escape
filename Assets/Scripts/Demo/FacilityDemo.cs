@@ -48,6 +48,8 @@ public sealed partial class FacilityGame
         Purchase(0);
         yield return Hold(1.6f);
         LeaveShop();
+        yield return Hold(1.2f);
+        StartStory();
         yield return Until(() => mode == Mode.Play && sector.Index == 0, 20, "intro handoff");
         yield return Hold(.8f);
 

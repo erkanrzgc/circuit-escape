@@ -48,11 +48,8 @@ public sealed partial class FacilityGame : MonoBehaviour
         Screen.SetResolution(desktop.width,desktop.height,FullScreenMode.FullScreenWindow);
     }
 
-    void OpenProfile()
-    {
-        if(wallet.certified) Show(Mode.Menu);
-        else StartTraining();
-    }
+    // Every launch opens the main menu. A new profile sees Play locked until training is finished.
+    void OpenProfile() => Show(Mode.Menu);
 
     void Update()
     {

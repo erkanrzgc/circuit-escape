@@ -159,7 +159,7 @@ public sealed partial class FacilityGame
         else if(lesson==11 && player==sector.Exit) FinishTraining();
     }
 
-    // Shared by the exit door and the pause menu's "Skip training": both certify the profile and open the shop.
+    // Shared by the exit door and the pause menu's "Skip training": both certify the profile and open the shop, which leads back to the menu.
     void FinishTraining()
     {
         training=false;

@@ -98,9 +98,13 @@ public sealed partial class FacilityGame
             TextAt(ui,"ESCAPE",-265,104,500,160,98,Mint,TextAnchor.MiddleLeft);
             if(!wallet.certified)
             {
-                MenuItem("Start training",-25,StartTraining,true);
-                MenuItem("Audio",-83,()=>Settings(Mode.Menu));
-                MenuItem("Quit",-135,Application.Quit);
+                // Drawn as a label, not a menu row, so keys, clicks and hover cannot start the campaign.
+                var locked=ColorBox(ui,"Play (locked)",-383,-11,256,48,new Color(0,0,0,0)).transform;
+                TextAt(locked,"Play",0,0,218,46,23,Dim,TextAnchor.MiddleLeft);
+                TextAt(ui,"Finish training to unlock",-383,-43,218,20,14,Dim,TextAnchor.MiddleLeft);
+                MenuItem("Start training",-86,StartTraining,true);
+                MenuItem("Audio",-134,()=>Settings(Mode.Menu));
+                MenuItem("Quit",-182,Application.Quit);
                 return;
             }
             MenuItem(unlocked==0 ? "Play" : unlocked==8 ? "Replay" : "Continue",-11,
