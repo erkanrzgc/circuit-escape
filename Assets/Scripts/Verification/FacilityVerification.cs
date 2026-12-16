@@ -284,10 +284,8 @@ public sealed partial class FacilityGame
         Directory.CreateDirectory(path);
         Application.runInBackground=true;
         yield return new WaitForSecondsRealtime(.4f);
-        Require(training && mode==Mode.Play && lesson==0,"First launch skipped training");
-        training=false;
-        Show(Mode.Menu);
-        Require(menuRows.Count==3,"Uncertified campaign accessible");
+        Require(mode==Mode.Menu && !training && menuRows.Count==3,"Uncertified campaign accessible");
+        Require(GameObject.Find("Play (locked)")!=null && menuRows.TrueForAll(row=>row.name!="Play"),"Play must stay locked before training");
         yield return new WaitForSecondsRealtime(.3f);
         foreach(string title in new[]{"CIRCUIT","ESCAPE"})
         {
@@ -325,6 +323,9 @@ public sealed partial class FacilityGame
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"shop.png"));
         yield return new WaitForSecondsRealtime(.45f);
         LeaveShop();
+        Require(mode==Mode.Menu && !graduation && menuRows.Count==6 && menuRows[0].name=="Play","Graduation must return to the menu");
+        Debug.Log("TRAINING RETURNS TO MENU VERIFIED");
+        menuRows[0].onClick.Invoke();
         var introBoard=board;
         yield return new WaitForSecondsRealtime(1.4f);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"intro-plant.png"));
